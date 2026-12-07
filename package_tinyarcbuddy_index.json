@@ -2,7 +2,7 @@
   "packages": [
     {
       "name": "tinyarcbuddy",
-      "maintainer": "Andreas Kucher (HTL Kaindorf)",
+      "maintainer": "Andreas Kucher",
       "websiteURL": "https://github.com/andkuc/TinyArcBuddy",
       "email": "",
       "help": {
@@ -16,7 +16,7 @@
           "category": "Contributed",
           "url": "https://github.com/andkuc/TinyArcBuddy/releases/download/v1.0.0/tinyarcbuddy-1.0.0.zip",
           "archiveFileName": "tinyarcbuddy-1.0.0.zip",
-          "checksum": "SHA-256:ff4f0b4115d8b44a5f25e9cb165f4baa9e9582645822c0663f970bfabbddb299",
+          "checksum": "SHA-256:bfef1fb1c6c77b2ef7b79c4a6900f22d347ec0a1ed8de096eedc61298d8e5c68",
           "size": "40773",
           "boards": [
             {

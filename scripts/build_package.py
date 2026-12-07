@@ -47,7 +47,7 @@ def build_index(version: str, archive_name: str, url: str, checksum: str, size: 
         "packages": [
             {
                 "name": "tinyarcbuddy",
-                "maintainer": "Andreas Kucher (HTL Kaindorf)",
+                "maintainer": "Andreas Kucher",
                 "websiteURL": "https://github.com/andkuc/TinyArcBuddy",
                 "email": "",
                 "help": {
