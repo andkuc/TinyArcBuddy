@@ -85,11 +85,12 @@ jobs:
 
       - name: Commit updated package_tinyarcbuddy_index.json to main
         run: |
+          cp package_tinyarcbuddy_index.json /tmp/pkg_idx.json
+          git checkout -- package_tinyarcbuddy_index.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout main
-          cp package_tinyarcbuddy_index.json /tmp/pkg_idx.json
           git pull --rebase origin main
           cp /tmp/pkg_idx.json package_tinyarcbuddy_index.json
           if ! git diff --quiet package_tinyarcbuddy_index.json; then
