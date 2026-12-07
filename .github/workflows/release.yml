@@ -1,0 +1,73 @@
+name: Release Board Package
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Build & verify package locally
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 scripts/build_package.py \
+            --version "${VERSION}" \
+            --local-url \
+            --index-out dist/package_verify_index.json
+
+          INDEX_URL="file://${GITHUB_WORKSPACE}/dist/package_verify_index.json"
+          arduino-cli core update-index --additional-urls "${INDEX_URL}"
+          arduino-cli core install tinyarcbuddy:avr --additional-urls "${INDEX_URL}"
+
+          for d in software/TinyArcBuddy/examples/*/; do
+            echo "Verifying ${d}..."
+            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy:clock=8internal "${d}"
+            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy:clock=16pll "${d}"
+          done
+
+      - name: Generate release index JSON
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 scripts/build_package.py \
+            --version "${VERSION}" \
+            --index-out package_tinyarcbuddy_index.json
+
+      - name: Create GitHub Release with Board Package ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/tinyarcbuddy-*.zip
+            package_tinyarcbuddy_index.json
+          generate_release_notes: true
+
+      - name: Commit updated package_tinyarcbuddy_index.json to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          cp package_tinyarcbuddy_index.json /tmp/pkg_idx.json
+          git pull --rebase origin main
+          cp /tmp/pkg_idx.json package_tinyarcbuddy_index.json
+          if ! git diff --quiet package_tinyarcbuddy_index.json; then
+            git add package_tinyarcbuddy_index.json
+            git commit -m "chore(release): update package_tinyarcbuddy_index.json for ${GITHUB_REF_NAME}"
+            git push origin main
+          fi

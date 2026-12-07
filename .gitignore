@@ -1,0 +1,19 @@
+# Eagle backup, lock & report files
+*.b#*
+*.s#*
+*.l#*
+*.lck
+*.dri
+*.gpi
+
+# Build artifacts
+dist/
+build/
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

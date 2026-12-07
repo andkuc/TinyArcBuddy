@@ -1,0 +1,126 @@
+name: Build & Verify TinyArcBuddy Firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Build local All-in-One Board Package
+        run: |
+          python3 scripts/build_package.py \
+            --version 1.0.0-ci \
+            --local-url \
+            --index-out dist/package_ci_index.json
+
+      - name: Install Tiny Arc Buddy Board Package via Arduino CLI
+        run: |
+          INDEX_URL="file://${GITHUB_WORKSPACE}/dist/package_ci_index.json"
+          arduino-cli core update-index --additional-urls "${INDEX_URL}"
+          arduino-cli core install tinyarcbuddy:avr --additional-urls "${INDEX_URL}"
+
+      - name: Compile all examples (8 MHz & 16 MHz) and report Flash/SRAM
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, subprocess, sys
+
+          examples_dir = pathlib.Path("software/TinyArcBuddy/examples")
+          sketches = sorted([d for d in examples_dir.iterdir() if d.is_dir()])
+          fqbns = [
+              ("8 MHz",  "tinyarcbuddy:avr:tinyarcbuddy:clock=8internal"),
+              ("16 MHz", "tinyarcbuddy:avr:tinyarcbuddy:clock=16pll"),
+          ]
+
+          rows = []
+          failed = False
+
+          for sketch in sketches:
+              for label, fqbn in fqbns:
+                  cmd = [
+                      "arduino-cli", "compile",
+                      "--fqbn", fqbn,
+                      "--warnings", "default",
+                      "--json",
+                      str(sketch),
+                  ]
+                  res = subprocess.run(cmd, capture_output=True, text=True)
+                  if res.returncode != 0:
+                      print(f"::error::Compile FAILED for {sketch.name} ({label})")
+                      print(res.stdout)
+                      print(res.stderr)
+                      failed = True
+                      rows.append((sketch.name, label, "FAIL", "FAIL", "FAILED"))
+                      continue
+
+                  data = json.loads(res.stdout)
+                  builder = data.get("builder_result", {})
+                  flash = ram = 0
+                  max_flash, max_ram = 8192, 512
+                  sections = (
+                      builder.get("executable_sections_size")
+                      or builder.get("sections")
+                      or []
+                  )
+                  for sec in sections:
+                      sname = str(sec.get("name", "")).lower()
+                      if sname in ("flash", "text"):
+                          flash = sec.get("size", 0)
+                          max_flash = sec.get("max_size", 8192) or 8192
+                      elif sname in ("ram", "data"):
+                          ram = sec.get("size", 0)
+                          max_ram = sec.get("max_size", 512) or 512
+
+                  flash_pct = flash * 100.0 / max_flash if max_flash else 0
+                  ram_pct = ram * 100.0 / max_ram if max_ram else 0
+                  status = "OK"
+                  if flash > max_flash or ram > max_ram:
+                      status = "OVERFLOW"
+                      failed = True
+
+                  rows.append((
+                      sketch.name,
+                      label,
+                      f"{flash} / {max_flash} B ({flash_pct:.1f}%)",
+                      f"{ram} / {max_ram} B ({ram_pct:.1f}%)",
+                      status,
+                  ))
+
+          summary_lines = [
+              "## Tiny Arc Buddy Firmware Build Report",
+              "",
+              "| Example | Clock | Flash (8 KB) | SRAM (512 B) | Status |",
+              "| :--- | :---: | :---: | :---: | :---: |",
+          ]
+          for r in rows:
+              summary_lines.append(f"| `{r[0]}` | {r[1]} | {r[2]} | {r[3]} | {r[4]} |")
+
+          report = "\n".join(summary_lines) + "\n"
+          print(report)
+
+          summary_file = pathlib.Path(
+              __import__("os").environ.get("GITHUB_STEP_SUMMARY", "")
+          )
+          if str(summary_file) and summary_file.parent.exists():
+              with summary_file.open("a", encoding="utf-8") as f:
+                  f.write(report)
+
+          if failed:
+              sys.exit(1)
+          EOF
