@@ -28,7 +28,7 @@ The Tiny Arc Buddy provides a frictionless, high-impact introduction to STEM wit
 Designed around strict BOM constraints, beginner-friendly through-hole technology (THT), and coin-cell operation (53.6 × 49.5 mm PCB):
 
 * **MCU:** Microchip ATtiny85-20PU (8 KB Flash, 512 Bytes SRAM).
-* **Clock:** 8 MHz Internal Oscillator (recommended for 3V CR2032; 16 MHz PLL optionally selectable in the Board Package).
+* **Clock:** 8 MHz Internal Oscillator (within spec for 3V CR2032 operation).
 * **Display:** 0.96" I²C SSD1306 Monochrome OLED (`128 × 64`, pinout **`GND – VCC – SCL – SDA`**).
 * **Inputs:**
   * `BTN_LEFT` (`PB0`) – Active-HIGH tactile button with external 10 kΩ pull-down (`R3`).
@@ -74,8 +74,7 @@ The repository provides a dedicated **All-in-One Arduino Board Package** (`Tiny 
    https://raw.githubusercontent.com/andkuc/TinyArcBuddy/main/package_tinyarcbuddy_index.json
    ```
 2. Open **Tools → Board → Boards Manager**, search for **`Tiny Arc Buddy`**, and click **Install**.
-3. Select **Tools → Board → Tiny Arc Buddy Boards → Tiny Arc Buddy (ATtiny85)**.
-   * **Clock:** `8 MHz (Internal - Recommended / CR2032)` *(default)* or `16 MHz (Internal PLL - Experimental)`.
+3. Select **Tools → Board → Tiny Arc Buddy Boards → Tiny Arc Buddy (ATtiny85, 8 MHz)**.
    * **Programmer:** `USBasp (Tiny Arc Buddy)` *(use `USBasp Slow` if flashing a factory-fresh 1 MHz chip fails)*.
 4. **First-time chip setup:** Set `S1` (Buzzer DIP) to `OFF`, connect USBasp, and run **Tools → Burn Bootloader** once to configure the 8 MHz internal clock fuses.
 5. Open any app via **File → Examples → TinyArcBuddy**, edit `OWNER_NAME` & `BUILD_DATE` in `ZONE 1`, and click **Upload** (flashes directly via USBasp!).
@@ -101,11 +100,11 @@ The repository provides a dedicated **All-in-One Arduino Board Package** (`Tiny 
 
 Standard SSD1306 libraries require a 1 KB framebuffer, exceeding the ATtiny85's 512 bytes of SRAM. The unified [`TinyArcBuddy`](software/TinyArcBuddy/src/TinyArcBuddy.h) library solves this with:
 
-* **Bufferless Artifact-Free I²C Engine:** Direct-port bit-banged I²C (`i2cStart()`, `i2cWrite()`, `i2cStop()`) supporting both 8 MHz and 16 MHz with $O(1)$ RAM.
+* **Bufferless Artifact-Free I²C Engine:** Direct-port bit-banged I²C (`i2cStart()`, `i2cWrite()`, `i2cStop()`) with $O(1)$ RAM.
 * **Unified 5×7 PROGMEM Font:** 58 glyphs including math operators, brackets, arrows, and automatic lowercase-to-uppercase mapping so student names like `"Anna"` always render cleanly.
 * **Fixed-Point Arithmetic:** Scaled integer math (`drawFixedPoint2`, `drawFixedPoint3`, `isqrt`) without `<math.h>` float bloat.
 * **App-Tagged EEPROM High Scores:** 2-byte magic/app-ID header prevents stale scores when switching games.
-* **Automated CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the All-in-One Board Package and compiles every example for 8 MHz & 16 MHz, verifying Flash (< 8 KB) and SRAM (< 512 B) budgets on every push.
+* **Automated CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the All-in-One Board Package and compiles every example, verifying Flash (< 8 KB) and SRAM (< 512 B) budgets on every push.
 
 ---
 

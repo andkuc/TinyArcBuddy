@@ -56,8 +56,8 @@ long isqrt(long n) {
 
 void drawEqElem(uint8_t& x, uint8_t page, int val, bool isActive, char varName) {
   drawChar(x, page, isActive ? '[' : ' '); x += 6;
-  char buf[8];
-  itoa(val, buf, 10);
+  char buf[12];
+  ltoa((long)val, buf, 10);
   drawString(x, page, buf);
   x += (uint8_t)(strlen(buf) * 6);
   drawChar(x, page, isActive ? ']' : ' '); x += 6;
@@ -273,8 +273,8 @@ void loop() {
 
         uint8_t bx = 24;
         drawChar(bx, 5, '['); bx += 6;
-        char buf[8];
-        itoa(currentInput, buf, 10);
+        char buf[12];
+        ltoa((long)currentInput, buf, 10);
         drawString(bx, 5, buf); bx += (uint8_t)(strlen(buf) * 6);
         drawChar(bx, 5, ']'); bx += 6;
         clearRestOfLine(bx, 5);
@@ -331,69 +331,50 @@ void loop() {
       drawStringCentered(0, "--- RESULT ---");
       long res1 = 0, res2 = 0;
       bool hasRes2 = false, error = false;
+      long v0 = inputVals[0], v1 = inputVals[1], v2 = inputVals[2];
 
-      if (activeTool == 0) {
-        res1 = 314L * inputVals[0] * inputVals[0] * inputVals[1];
-        drawString(4, 3, "VOL V =");
-      } else if (activeTool == 1) {
-        long sqSum = (long)inputVals[0] * inputVals[0] + (long)inputVals[1] * inputVals[1];
-        res1 = isqrt(sqSum * 10000L);
-        drawString(4, 3, "SIDE C=");
-      } else if (activeTool == 2) {
-        res1 = 314L * inputVals[0] * inputVals[0];
-        drawString(4, 3, "AREA A=");
-      } else if (activeTool == 3) {
-        res1 = 419L * inputVals[0] * inputVals[0] * inputVals[0];
-        drawString(4, 3, "VOL V =");
-      } else if (activeTool == 4) {
-        res1 = (long)inputVals[0] * inputVals[1] * 100L;
-        drawString(4, 3, "AREA A=");
-      } else if (activeTool == 5) {
-        if (inputVals[1] == 0) error = true;
-        else res1 = ((long)inputVals[0] * 100L) / inputVals[1];
-        drawString(4, 3, "SPD V =");
-      } else if (activeTool == 6) {
-        res1 = (long)inputVals[0] * inputVals[1] * 100L;
-        drawString(4, 3, "VOLT U=");
-      } else if (activeTool == 7) {
-        if (inputVals[1] == 0) error = true;
-        else res1 = ((long)inputVals[0] * 100L) / inputVals[1];
-        drawString(4, 3, "DENS P=");
-      } else if (activeTool == 8) {
-        res1 = (long)inputVals[0] * inputVals[1] * 100L;
-        drawString(4, 3, "WORK W=");
-      } else if (activeTool == 9) {
-        res1 = 50L * inputVals[0] * inputVals[1] * inputVals[1];
-        drawString(4, 3, "ENGY E=");
-      } else if (activeTool == 10) {
-        long D = (long)inputVals[0] * inputVals[4] - (long)inputVals[3] * inputVals[1];
-        if (D == 0) error = true;
-        else {
-          long Dx = (long)inputVals[2] * inputVals[4] - (long)inputVals[5] * inputVals[1];
-          long Dy = (long)inputVals[0] * inputVals[5] - (long)inputVals[3] * inputVals[2];
-          res1 = (Dx * 100L) / D;
-          res2 = (Dy * 100L) / D;
-          hasRes2 = true;
-          drawString(10, 2, "X =");
-          drawString(10, 4, "Y =");
+      switch (activeTool) {
+        case 0:  res1 = 314L * v0 * v0 * v1; break;
+        case 1:  res1 = isqrt((v0 * v0 + v1 * v1) * 10000L); break;
+        case 2:  res1 = 314L * v0 * v0; break;
+        case 3:  res1 = 419L * v0 * v0 * v0; break;
+        case 4:
+        case 6:
+        case 8:  res1 = v0 * v1 * 100L; break;
+        case 5:
+        case 7:
+        case 12:
+          if (v1 == 0) error = true;
+          else res1 = (v0 * 100L) / v1;
+          break;
+        case 9:  res1 = 50L * v0 * v1 * v1; break;
+        case 10: {
+          long D = v0 * inputVals[4] - (long)inputVals[3] * v1;
+          if (D == 0) error = true;
+          else {
+            long Dx = v2 * inputVals[4] - (long)inputVals[5] * v1;
+            long Dy = v0 * inputVals[5] - (long)inputVals[3] * v2;
+            res1 = (Dx * 100L) / D;
+            res2 = (Dy * 100L) / D;
+            hasRes2 = true;
+            drawString(10, 2, "X =");
+            drawString(10, 4, "Y =");
+          }
+          break;
         }
-      } else if (activeTool == 11) {
-        res1 = (long)inputVals[0] * inputVals[1];
-        drawString(4, 3, "RES =");
-      } else if (activeTool == 12) {
-        if (inputVals[1] == 0) error = true;
-        else res1 = ((long)inputVals[0] * 100L) / inputVals[1];
-        drawString(4, 3, "DEC =");
-      } else if (activeTool == 13) {
-        long disc = (long)inputVals[1] * inputVals[1] - (4L * inputVals[0] * inputVals[2]);
-        if (disc < 0 || inputVals[0] == 0) error = true;
-        else {
-          long root = isqrt(disc * 10000L);
-          res1 = ((-inputVals[1] * 100L) + root) / (2L * inputVals[0]);
-          res2 = ((-inputVals[1] * 100L) - root) / (2L * inputVals[0]);
-          hasRes2 = true;
-          drawString(10, 2, "X1 =");
-          drawString(10, 4, "X2 =");
+        case 11: res1 = v0 * v1; break;
+        case 13: {
+          long disc = v1 * v1 - (4L * v0 * v2);
+          if (disc < 0 || v0 == 0) error = true;
+          else {
+            long root = isqrt(disc * 10000L);
+            res1 = ((-v1 * 100L) + root) / (2L * v0);
+            res2 = ((-v1 * 100L) - root) / (2L * v0);
+            hasRes2 = true;
+            drawString(10, 2, "X1 =");
+            drawString(10, 4, "X2 =");
+          }
+          break;
         }
       }
 
@@ -404,6 +385,7 @@ void loop() {
         drawFixedPoint2(40, 2, res1);
         drawFixedPoint2(40, 4, res2);
       } else {
+        drawStringPGM(4, 3, (const char*)pgm_read_word(&resultLabels[activeTool]));
         drawFixedPoint2(50, 3, res1);
         if (activeUnitGroup != 3) {
           const char* const* gArray = (const char* const*)pgm_read_word(&unitGroups[activeUnitGroup]);
@@ -415,8 +397,8 @@ void loop() {
           if (activeTool == 0 || activeTool == 3) drawString(ux, 5, "^3");
           if (activeTool == 2 || activeTool == 4) drawString(ux, 5, "^2");
         } else {
-          if (activeTool == 6) drawString(10, 5, "UNIT: V (VOLT)");
-          if (activeTool == 8 || activeTool == 9) drawString(10, 5, "UNIT: J (JOULE)");
+          if (activeTool == 6) drawString(10, 5, "UNIT: V");
+          if (activeTool == 8 || activeTool == 9) drawString(10, 5, "UNIT: J");
         }
       }
 

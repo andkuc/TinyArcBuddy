@@ -42,8 +42,7 @@ jobs:
 
           for d in software/TinyArcBuddy/examples/*/; do
             echo "Verifying ${d}..."
-            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy:clock=8internal "${d}"
-            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy:clock=16pll "${d}"
+            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy "${d}"
           done
 
       - name: Generate release index JSON

@@ -196,6 +196,7 @@ void loop() {
   if (gameState == 1) {
     showCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
     waitForFire();
+    randomSeed(micros());
 
     score = 0; linesCleared = 0; level = 1;
     for (int i = 0; i < 16; i++) board[i] = 0;

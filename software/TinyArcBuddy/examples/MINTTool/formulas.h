@@ -116,4 +116,22 @@ const char* const* const toolPrompts[] PROGMEM = {
   prompts_10, prompts_11, prompts_12, prompts_13
 };
 
+// 5. Result Labels (PROGMEM lookup saves Flash & SRAM)
+const char r_vol[]  PROGMEM = "VOL V =";
+const char r_hyp[]  PROGMEM = "SIDE C=";
+const char r_area[] PROGMEM = "AREA A=";
+const char r_spd[]  PROGMEM = "SPD V =";
+const char r_volt[] PROGMEM = "VOLT U=";
+const char r_dens[] PROGMEM = "DENS P=";
+const char r_work[] PROGMEM = "WORK W=";
+const char r_engy[] PROGMEM = "ENGY E=";
+const char r_res[]  PROGMEM = "RES =";
+const char r_dec[]  PROGMEM = "DEC =";
+
+const char* const resultLabels[] PROGMEM = {
+  r_vol, r_hyp, r_area, r_vol, r_area,
+  r_spd, r_volt, r_dens, r_work, r_engy,
+  r_res, r_res, r_dec, r_res
+};
+
 #endif

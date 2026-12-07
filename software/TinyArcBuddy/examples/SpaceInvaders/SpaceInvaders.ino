@@ -154,6 +154,7 @@ void loop() {
   if (gameState == 1) {
     showCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
     waitForFire();
+    randomSeed(micros());
 
     score = 0;
     lives = STARTING_LIVES;

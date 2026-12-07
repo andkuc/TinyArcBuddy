@@ -403,7 +403,6 @@ bool readFire() {
 void waitForFire() {
   while (readFire()) { delay(10); }
   while (!readFire()) { delay(10); }
-  randomSeed(micros());
   beep(1000, 80);
   while (readFire()) { delay(10); }
   delay(40);

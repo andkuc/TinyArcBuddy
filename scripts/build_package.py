@@ -64,7 +64,7 @@ def build_index(version: str, archive_name: str, url: str, checksum: str, size: 
                         "checksum": f"SHA-256:{checksum}",
                         "size": str(size),
                         "boards": [
-                            {"name": "Tiny Arc Buddy (ATtiny85)"}
+                            {"name": "Tiny Arc Buddy (ATtiny85, 8 MHz)"}
                         ],
                         "toolsDependencies": [
                             {
