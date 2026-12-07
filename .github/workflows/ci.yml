@@ -27,12 +27,16 @@ jobs:
         run: |
           python3 scripts/build_package.py \
             --version 1.0.0-ci \
-            --local-url \
+            --url http://127.0.0.1:8765/tinyarcbuddy-1.0.0-ci.zip \
             --index-out dist/package_ci_index.json
 
       - name: Install Tiny Arc Buddy Board Package via Arduino CLI
         run: |
-          INDEX_URL="file://${GITHUB_WORKSPACE}/dist/package_ci_index.json"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          SERVER_PID=$!
+          trap "kill ${SERVER_PID} 2>/dev/null || true" EXIT
+          sleep 1
+          INDEX_URL="http://127.0.0.1:8765/package_ci_index.json"
           arduino-cli core update-index --additional-urls "${INDEX_URL}"
           arduino-cli core install tinyarcbuddy:avr --additional-urls "${INDEX_URL}"
 
