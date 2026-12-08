@@ -12,8 +12,10 @@ build/
 __pycache__/
 *.pyc
 
-# OS / Editor
+# OS / Editor / InDesign / Office lock files
 .DS_Store
 Thumbs.db
 desktop.ini
 *.tmp
+*.idlk
+~$*

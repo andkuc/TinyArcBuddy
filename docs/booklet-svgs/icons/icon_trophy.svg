@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Gold ribbon tails -->
+    <polygon points="7.5,12.2 5.4,17.2 8.2,16.0 9.6,17.4 10.0,12.6" fill="#542282"/>
+    <polygon points="12.5,12.2 14.6,17.2 11.8,16.0 10.4,17.4 10.0,12.6" fill="#7C3AED"/>
+    <!-- Medal circle -->
+    <circle cx="10.0" cy="8.8" r="5.0" fill="#F59E0B" stroke="#B45309" stroke-width="0.55"/>
+    <circle cx="10.0" cy="8.8" r="3.8" fill="#FDE047"/>
+    <!-- Center star -->
+    <polygon points="10.0,5.8 10.8,7.7 12.9,7.9 11.3,9.3 11.8,11.3 10.0,10.2 8.2,11.3 8.7,9.3 7.1,7.9 9.2,7.7"
+             fill="#B45309"/>
+  </g>
+</svg>

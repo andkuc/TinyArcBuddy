@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#F5F0FA" stroke="#C4B5FD" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- 4 left & 4 right metallic legs -->
+    <g stroke="#64748B" stroke-width="1.0" stroke-linecap="round">
+      <line x1="3.4" y1="6.4" x2="5.8" y2="6.4"/>
+      <line x1="3.4" y1="8.8" x2="5.8" y2="8.8"/>
+      <line x1="3.4" y1="11.2" x2="5.8" y2="11.2"/>
+      <line x1="3.4" y1="13.6" x2="5.8" y2="13.6"/>
+      <line x1="14.2" y1="6.4" x2="16.6" y2="6.4"/>
+      <line x1="14.2" y1="8.8" x2="16.6" y2="8.8"/>
+      <line x1="14.2" y1="11.2" x2="16.6" y2="11.2"/>
+      <line x1="14.2" y1="13.6" x2="16.6" y2="13.6"/>
+    </g>
+    <!-- DIP-8 package -->
+    <rect x="5.8" y="4.2" width="8.4" height="11.6" rx="1.2" fill="#1E293B" stroke="#0F172A" stroke-width="0.5"/>
+    <!-- Top notch -->
+    <path d="M 8.6 4.2 A 1.4 1.4 0 0 0 11.4 4.2" fill="#94A3B8"/>
+    <!-- Inner golden core -->
+    <rect x="7.8" y="7.6" width="4.4" height="4.8" rx="0.6" fill="#542282" stroke="#F59E0B" stroke-width="0.55"/>
+    <circle cx="10.0" cy="10.0" r="1.0" fill="#F59E0B"/>
+  </g>
+</svg>

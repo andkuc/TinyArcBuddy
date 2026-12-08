@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Brass wool / sponge holder tray -->
+    <rect x="3.4" y="11.2" width="13.2" height="4.8" rx="1.2" fill="#475569" stroke="#1E293B" stroke-width="0.45"/>
+    <!-- Yellow moist sponge / brass dome -->
+    <path d="M 4.4 11.2 C 4.4 6.2 15.6 6.2 15.6 11.2 Z" fill="#FCD34D" stroke="#B45309" stroke-width="0.45"/>
+    <!-- Sponge pores / brass curls -->
+    <circle cx="7.4" cy="9.2" r="0.65" fill="#B45309" opacity="0.6"/>
+    <circle cx="10.2" cy="8.1" r="0.75" fill="#B45309" opacity="0.6"/>
+    <circle cx="12.8" cy="9.4" r="0.6" fill="#B45309" opacity="0.6"/>
+    <circle cx="9.2" cy="10.0" r="0.5" fill="#B45309" opacity="0.55"/>
+    <!-- Sparkle lines -->
+    <line x1="10.0" y1="3.4" x2="10.0" y2="5.0" stroke="#F59E0B" stroke-width="0.65" stroke-linecap="round"/>
+    <line x1="6.4" y1="4.4" x2="7.3" y2="5.6" stroke="#F59E0B" stroke-width="0.65" stroke-linecap="round"/>
+    <line x1="13.6" y1="4.4" x2="12.7" y2="5.6" stroke="#F59E0B" stroke-width="0.65" stroke-linecap="round"/>
+  </g>
+</svg>

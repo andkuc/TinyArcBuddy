@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Neutral grey 5-step bar gauge silhouette -->
+    <polygon points="2.5,8.4 5.5,8.4 5.5,7.4 8.5,7.4 8.5,6.4 11.5,6.4 11.5,5.4 14.5,5.4 14.5,4.4 17.5,4.4 17.5,15.6 14.5,15.6 14.5,14.6 11.5,14.6 11.5,13.6 8.5,13.6 8.5,12.6 5.5,12.6 5.5,11.6 2.5,11.6"
+             fill="#64748B" stroke="#1E293B" stroke-width="0.48" stroke-linejoin="round"/>
+    <!-- Center channel -->
+    <rect x="3.1" y="9.1" width="13.8" height="1.8" rx="0.4" fill="#334155"/>
+    <!-- Step 2 gold highlight -->
+    <rect x="5.3" y="7.1" width="3.4" height="5.8" rx="0.6" fill="#F59E0B" fill-opacity="0.35" stroke="#F59E0B" stroke-width="0.65"/>
+    <!-- Vertical resistor sitting in Step 2 -->
+    <line x1="7.0" y1="3.4" x2="7.0" y2="16.6" stroke="#E2E8F0" stroke-width="0.8" stroke-linecap="round"/>
+    <rect x="6.0" y="7.8" width="2.0" height="4.4" rx="0.6" fill="#7DD3FC" stroke="#0369A1" stroke-width="0.35"/>
+    <rect x="6.05" y="8.8" width="1.9" height="0.5" fill="#9A3412"/>
+    <rect x="6.05" y="9.7" width="1.9" height="0.5" fill="#09090B"/>
+    <rect x="6.05" y="10.6" width="1.9" height="0.5" fill="#EF4444"/>
+  </g>
+</svg>

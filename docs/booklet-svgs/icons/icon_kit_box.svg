@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#F5F0FA" stroke="#C4B5FD" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Box base -->
+    <rect x="3.5" y="7.4" width="13.0" height="8.6" rx="1.4" fill="#542282" stroke="#371357" stroke-width="0.5"/>
+    <!-- Box lid -->
+    <rect x="2.8" y="4.8" width="14.4" height="3.2" rx="1.0" fill="#7C3AED" stroke="#371357" stroke-width="0.5"/>
+    <!-- Gold latch & emblem -->
+    <rect x="8.6" y="7.2" width="2.8" height="2.2" rx="0.5" fill="#F59E0B" stroke="#92400E" stroke-width="0.35"/>
+    <!-- Mini OLED & buttons emblem on box front -->
+    <rect x="6.4" y="10.6" width="7.2" height="3.6" rx="0.6" fill="#0F172A" stroke="#F59E0B" stroke-width="0.35"/>
+    <circle cx="8.2" cy="12.4" r="0.6" fill="#38BDF8"/>
+    <circle cx="10.0" cy="12.4" r="0.6" fill="#F59E0B"/>
+    <circle cx="11.8" cy="12.4" r="0.6" fill="#22C55E"/>
+  </g>
+</svg>

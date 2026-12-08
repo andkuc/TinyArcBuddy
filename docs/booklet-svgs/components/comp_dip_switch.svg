@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 40 20">
+  <title>1-fach DIP-Schalter (Sound ON/OFF)</title>
+  <g id="DIP-Switch">
+    <rect x="5" y="3.0" width="30" height="14.0" rx="1.8" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.75"/>
+    <!-- Clean centered switch cavity (no cluttered ON text!) -->
+    <rect x="9.5" y="6.5" width="21.0" height="7.0" rx="0.9" fill="#1F2937"/>
+    <rect x="10.8" y="7.3" width="7.4" height="5.4" rx="0.7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="0.5"/>
+  </g>
+</svg>

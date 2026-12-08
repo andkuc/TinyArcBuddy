@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Speaker cone left -->
+    <polygon points="3.5,8.5 6.0,8.5 8.8,6.2 8.8,13.8 6.0,11.5 3.5,11.5" fill="#542282" stroke="#371357" stroke-width="0.4" stroke-linejoin="round"/>
+    <!-- Sound waves -->
+    <path d="M 10.4 8.2 Q 12.0 10.0 10.4 11.8" fill="none" stroke="#F59E0B" stroke-width="0.85" stroke-linecap="round"/>
+    <path d="M 12.0 6.8 Q 14.4 10.0 12.0 13.2" fill="none" stroke="#F59E0B" stroke-width="0.85" stroke-linecap="round"/>
+    <!-- Glowing green LED dot top-right -->
+    <circle cx="15.2" cy="5.6" r="2.0" fill="#22C55E" stroke="#15803D" stroke-width="0.45"/>
+    <circle cx="14.6" cy="5.0" r="0.55" fill="#DCFCE7"/>
+    <!-- Tactile button bottom-right -->
+    <rect x="13.0" y="12.6" width="4.4" height="4.0" rx="0.8" fill="#334155"/>
+    <circle cx="15.2" cy="14.6" r="1.15" fill="#F8FAFC"/>
+  </g>
+</svg>

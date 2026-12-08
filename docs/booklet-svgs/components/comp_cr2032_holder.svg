@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="33mm" viewBox="0 0 40 33">
+  <title>CR2032 Halter (RÜCKSEITE!)</title>
+  <g id="CR2032-Holder">
+    <circle cx="20" cy="12.5" r="10.5" fill="#1E293B" stroke="#0F172A" stroke-width="0.7"/>
+    <circle cx="20" cy="12.5" r="8.8" fill="#334155"/>
+    <rect x="16" y="20.5" width="8" height="5.8" rx="0.8" fill="#1E293B"/>
+    <path d="M 11.5 10.0 L 28.5 10.0 L 26.8 15.5 L 13.2 15.5 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="0.5"/>
+    <text x="20" y="13.9" text-anchor="middle" fill="#1E293B" font-family="Titillium Web" font-weight="bold" font-size="2.7">CR2032 +</text>
+    <text x="20" y="30.8" text-anchor="middle" fill="#DC2626" font-family="Titillium Web" font-weight="bold" font-size="2.75">AUF RÜCKSEITE!</text>
+  </g>
+</svg>

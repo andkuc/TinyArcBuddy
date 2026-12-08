@@ -1,0 +1,303 @@
+{
+  "config": {
+    "booklet_title": "Tiny Arc Buddy",
+    "booklet_subtitle": "Entwicklerhandbuch",
+    "event_title": "Girls' Day @ HTL Kaindorf",
+    "student_role": "Chef-Ingenieurin",
+    "tutor_role": "HTL-Tutorin",
+    "tutor_pronoun": "Sie",
+    "school_name": "HTL Kaindorf",
+    "school_url": "www.htl-kaindorf.at",
+    "school_motto": "Leistung mit Menschlichkeit",
+    "year": "2026",
+    "default_owner": "ANNA",
+    "default_date": "25.04.2026"
+  },
+  "cover": {
+    "badge": "{{event_title}}",
+    "tagline": "Baue, löte & programmiere deinen eigenen Taschencomputer!",
+    "name_label": "{{student_role}}:",
+    "footer": "{{school_name}} · {{school_motto}} · {{school_url}}"
+  },
+  "page2_welcome": {
+    "heading": "Willkommen im Lab!",
+    "team_title": "Lerne dein Team kennen",
+    "team_bullets": [
+      "Du bist die {{student_role}} (Lead Engineer): Noch nie gelötet oder programmiert? Perfekt – du brauchst keinerlei Vorkenntnisse! Du baust die Konsole selbst mit Unterstützung deiner {{tutor_role}}.",
+      "Deine {{tutor_role}} ist gleichzeitig dein Senior Advisor (Beraterin): {{tutor_pronoun}} begleitet dich Schritt für Schritt und hilft dir sofort weiter. Wenn du dir unsicher bist – frag einfach!"
+    ],
+    "safety_title": "Sicherheit geht vor – Die 4 Goldenen Regeln",
+    "safety_intro": "Ein Lötkolben ist ein echtes Profi-Werkzeug und wird bis zu `330\u00A0°C` heiß. Wenn du diese vier einfachen Regeln beachtest, arbeitest du jederzeit sicher und entspannt:",
+    "tools_title": "Deine Werkzeuge am Arbeitsplatz",
+    "tools_intro": "An deinem Arbeitsplatz liegt alles bereit, was du für den Aufbau brauchst. Schau kurz nach, ob alle sechs Werkzeuge vor dir liegen:",
+    "tools": [
+      { "label": "Lötkolben &\nLötzinn", "icon": "icons/icon_soldering_iron.svg" },
+      { "label": "Schwamm /\nMessingwolle", "icon": "icons/icon_sponge.svg" },
+      { "label": "Hellblaue\nLötmatte", "icon": "icons/icon_soldering_mat.svg" },
+      { "label": "Biegelehre\n(Stufe `2`)", "icon": "icons/icon_bending_gauge.svg" },
+      { "label": "Seitenschneider", "icon": "icons/icon_flush_cutter.svg" },
+      { "label": "Deine\nBausatz-Box", "icon": "icons/icon_kit_box.svg" }
+    ]
+  },
+  "page3_computer": {
+    "heading": "Was ist der Tiny Arc Buddy?",
+    "intro": "Dein Tiny Arc Buddy ist kaum größer als eine Streichholzschachtel – und trotzdem steckt in ihm alles, was auch ein großer Computer hat. Bevor du deinen eigenen Tiny Arc Buddy selbst aufbaust, sehen wir uns an, aus welchen Bausteinen dein Computer besteht.",
+    "blocks": [
+      {
+        "title": "Das Gehirn: ATtiny85",
+        "icon": "icons/icon_chip.svg",
+        "text": "Der kleine Chip führt dein `C`-Programm Zeile für Zeile aus. Sein Herz schlägt mit `8\u00A0MHz` – `8\u00A0Mio.` Rechenschritte pro Sekunde!"
+      },
+      {
+        "title": "Das Gedächtnis: Speicher",
+        "icon": "icons/icon_memory.svg",
+        "text": "Langzeit (`8\u00A0KB` Flash): bleibt auch ohne Batterie (ein Foto ist `1.000×` größer!). Kurzzeit (`512\u00A0B` RAM): merkt sich Daten im Betrieb."
+      },
+      {
+        "title": "Das Gesicht: OLED-Display",
+        "icon": "icons/icon_display.svg",
+        "text": "Ein Gitter aus `128\u00A0×\u00A064` (`8.192`) Lichtpunkten. Der `ATtiny85` schaltet einzelne Pixel `EIN` oder `AUS` für Text und Figuren."
+      },
+      {
+        "title": "Die Sinne: Tasten, Licht & Ton",
+        "icon": "icons/icon_senses.svg",
+        "text": "Taster schließen Stromkreise, `3\u00A0V`-Batterie & Schalter liefern Energie, die `LED` leuchtet und der Buzzer erzeugt durch Vibration Töne!"
+      }
+    ]
+  },
+  "page4_inventory": {
+    "heading": "Bauteil-Check: Alles in deiner Box?",
+    "intro": "Prüfe vor dem Start, ob alle Bauteile in deiner Box sind. Hake jedes Teil ab!",
+    "items": [
+      { "qty": "3×", "name": "Widerstand `10\u00A0kΩ` (`1%`)", "svg": "components/comp_resistor_10k.svg" },
+      { "qty": "1×", "name": "Widerstand `68\u00A0kΩ` (`1%`)", "svg": "components/comp_resistor_68k.svg" },
+      { "qty": "1×", "name": "Widerstand `680\u00A0Ω` (`1%`)", "svg": "components/comp_resistor_680r.svg" },
+      { "qty": "3×", "name": "Drucktaster `6×6\u00A0mm`", "svg": "components/comp_tactile_button.svg" },
+      { "qty": "1×", "name": "DIL-8 IC-Sockel", "svg": "components/comp_dil8_socket.svg" },
+      { "qty": "1×", "name": "1P DIP-Schalter", "svg": "components/comp_dip_switch.svg" },
+      { "qty": "1×", "name": "`CR2032` Batteriehalter", "svg": "components/comp_cr2032_holder.svg" },
+      { "qty": "1×", "name": "`0,96-Zoll` OLED Display", "svg": "components/comp_oled_096.svg" },
+      { "qty": "1×", "name": "LED `3\u00A0mm` (grün)", "svg": "components/comp_led_3mm.svg" },
+      { "qty": "1×", "name": "Power-Schiebeschalter", "svg": "components/comp_slider_switch.svg" },
+      { "qty": "1×", "name": "Passiver Buzzer", "svg": "components/comp_buzzer.svg" },
+      { "qty": "1×", "name": "`3\u00A0V` Batterie `CR2032`", "svg": "components/comp_cr2032_battery.svg" },
+      { "qty": "1×", "name": "`ATtiny85` Prozessor", "svg": "components/comp_attiny85.svg" },
+      { "qty": "1×", "name": "Lötzinn (bleifrei)", "svg": "components/comp_solder_wire.svg" }
+    ],
+    "summary_title": "Alles da?",
+    "summary_text": "Alle 14 Teile gezählt? Super! Fehlt etwas, frag deine {{tutor_role}}."
+  },
+  "page5_prep": {
+    "heading": "Werkzeug-Training 1: Biegen & Ablängen",
+    "intro": "Bevor wir den Lötkolben einschalten, üben wir die zwei wichtigsten Handgriffe: Widerstände mit der Biegelehre (Stufe `2`) sauber in Form bringen – und Drahtenden nach dem Löten sicher kürzen.",
+    "checklist": [
+      "1.\tBauteilwert und Richtung (Kerbe, `+`, `ON`, Rückseite?) mit der Zeichnung vergleichen.",
+      "2.\tBauteil flach auf die Platine stecken – nicht schief oder wackelig!",
+      "3.\tNach dem Löten jede Lötstelle kurz prüfen und dann die Beinchen sicher abzwicken."
+    ]
+  },
+  "page6_soldering": {
+    "heading": "Werkzeug-Training 2: Löten wie ein Profi",
+    "intro": "Gutes Löten ist ganz einfach: Hitze zuerst, dann das Lötzinn! Vergleiche jede Lötstelle danach kurz mit dem Lötstellen-Check unten.",
+    "rule3s": [
+      "• Sekunde `1`:\tLötkolben gleichzeitig an das silberne Pad (den Metallring um das Loch) UND das Beinchen halten.",
+      "• Sekunde `2`:\tEtwas Lötzinn direkt an die heiße Stelle schieben (fließt wie flüssiges Silber!).",
+      "• Sekunde `3`:\tDas Lötzinn wegziehen, danach den Lötkolben – 2\u00A0Sekunden abkühlen lassen!",
+      "• Tipp:\tLötbrücke passiert? Kein Problem – deine {{tutor_role}} hilft sofort mit der Entlötpumpe!"
+    ],
+    "encourage_note": "Keine Sorge: Deine allererste Lötstelle muss nicht perfekt sein – Übung macht die Meisterin!"
+  },
+  "assembly_steps": [
+    {
+      "num": 1,
+      "title": "Alle 5 Widerstände",
+      "parts": "3× `10\u00A0kΩ` · 1× `68\u00A0kΩ` · 1× `680\u00A0Ω`",
+      "instruction": "Biege alle 5 Widerstände auf Stufe `2` (`10\u00A0mm` Abstand). Vergleiche die Farbringe mit dem Aufdruck (`680R`, `68k`, `10k`), stecke sie flach ein, spreize die Beinchen leicht, löte sie an und zwicke sie ab.",
+      "warning": "Farbcode genau prüfen!\nRichtung (links/rechts) ist egal.",
+      "tech_info": "Widerstände bremsen elektrischen Strom gezielt ab (Einheit: Ohm `Ω`). Der `680\u00A0Ω`-Widerstand schützt die LED vor zu viel Strom, damit sie nicht durchbrennt. Die übrigen Widerstände helfen dem `ATtiny85`, jeden Tastendruck eindeutig zu erkennen!",
+      "board_svg": "step_01_resistors.svg",
+      "comp_svg": "components/comp_resistors_all3.svg"
+    },
+    {
+      "num": 2,
+      "title": "3× Drucktaster",
+      "parts": "3× Taster `6×6\u00A0mm` (`LEFT`, `RIGHT`, `FIRE`)",
+      "instruction": "Stecke die drei schwarzen Drucktaster unten in die passenden Löcher (sie passen nur in einer Richtung – sanft eindrücken, bis sie leicht einrasten). Achte darauf, dass sie ganz flach aufliegen, und löte alle 4 Beinchen pro Taster fest.",
+      "warning": "",
+      "tech_info": "Ein Drucktaster ist ein mechanischer Schalter mit kleiner Metallfeder: Solange du drückst, verbindet er zwei Kontakte und schließt den Stromkreis (`3\u00A0V` am `ATtiny85`-Pin). Lässt du los, springt er sofort auf `0\u00A0V` zurück – dein `ATtiny85` erkennt das in Millionstelsekunden!",
+      "board_svg": "step_02_buttons.svg",
+      "comp_svg": "components/comp_tactile_button.svg"
+    },
+    {
+      "num": 3,
+      "title": "DIL-8 IC-Sockel",
+      "parts": "1× `DIL-8` Sockel",
+      "instruction": "Stecke den schwarzen Sockel links auf der Platine ein. Löte zuerst nur 2 diagonal gegenüberliegende Beinchen fest, prüfe ob er ganz flach und gerade sitzt, und löte dann die übrigen 6 Beinchen sauber nach.",
+      "warning": "ACHTUNG KERBE! Die halbkreisförmige Aussparung am Sockel muss genau nach OBEN zeigen!",
+      "tech_info": "Im Inneren eines Mikrochips stecken Millionen winziger Transistoren aus Silizium, die bei `330\u00A0°C` Löthitze beschädigt werden könnten. Durch den Sockel lötest du zuerst nur die Fassung – dein wertvoller `ATtiny85` bleibt kühl und lässt sich später jederzeit austauschen.",
+      "board_svg": "step_03_dil8_socket.svg",
+      "comp_svg": "components/comp_dil8_socket.svg"
+    },
+    {
+      "num": 4,
+      "title": "1P DIP-Schalter (Sound)",
+      "parts": "1× 1-fach DIP-Schalter (`OFF` / `ON`)",
+      "instruction": "Stecke den kleinen roten DIP-Schalter direkt unterhalb des Sockels ein und löte beide Pins sauber fest. Schiebe den weißen Hebel vorerst nach links auf `OFF`.",
+      "warning": "ACHTUNG RICHTUNG! Schau auf die kleine `ON`-Prägung am roten Schalter – sie gehört nach RECHTS (wie auf der Platine)!",
+      "tech_info": "Weil unser kompakter `ATtiny85` nur 5 freie Pins besitzt, teilt sich der Lautsprecher eine Leitung mit dem Programmieranschluss! Auf `OFF` trennt der Schalter den Buzzer sauber ab, damit Programme fehlerfrei geladen werden – und in der Schule dient er als Stumm-Schalter!",
+      "board_svg": "step_04_dip_switch.svg",
+      "comp_svg": "components/comp_dip_switch.svg"
+    },
+    {
+      "num": 5,
+      "title": "CR2032 Batteriehalter",
+      "parts": "1× `CR2032` Halter (RÜCKSEITE!)",
+      "instruction": "Drehe deine Platine auf die RÜCKSEITE! Stecke den Batteriehalter passend in den weißen Umriss (beim Umdrehen gut festhalten oder kurz mit Klebeband sichern) und löte die zwei großen Kontakte auf der Vorderseite fest.",
+      "warning": "STOPP – PLATINE UMDREHEN! Der Batteriehalter MUSS auf der RÜCKSEITE sitzen!",
+      "tech_info": "Elektrischer Strom fließt immer in einem geschlossenen Kreis vom Pluspol (`+`) zum Minuspol (`−`). Der Halter verbindet beide Pole der `3\u00A0V`-Knopfzelle über stabile Federkontakte mit den Kupferbahnen – und auf der Rückseite bleibt vorne Platz für Display & Taster.",
+      "board_svg": "step_05_cr2032_holder.svg",
+      "comp_svg": "components/comp_cr2032_holder.svg"
+    },
+    {
+      "num": 6,
+      "title": "0,96-Zoll OLED Display",
+      "parts": "1× OLED Display (`GND`–`VCC`–`SCL`–`SDA`)",
+      "instruction": "Drehe die Platine wieder auf die Vorderseite. Stecke die 4 Display-Pins oben mittig ein, löte zuerst EINEN Pin fest, richte das Display schön gerade aus und löte dann die übrigen 3 Pins.",
+      "warning": "Nicht fest auf das Glas drücken! Die 4 Buchstaben (`GND`–`VCC`–`SCL`–`SDA`) müssen genau zu denen auf der Platine passen.",
+      "tech_info": "Das Display hat `128\u00A0×\u00A064` = `8.192` winzige selbstleuchtende Lichtpunkte (OLEDs) – schwarze Pixel bleiben komplett aus und sparen Strom! Wie bei einem blitzschnellen Morse-Code schickt der `ATtiny85` über nur zwei Leitungen ganze Spielszenen ans Display.",
+      "board_svg": "step_06_oled.svg",
+      "comp_svg": "components/comp_oled_096.svg"
+    },
+    {
+      "num": 7,
+      "title": "Power-LED (3\u00A0mm)",
+      "parts": "1× Grüne LED `3\u00A0mm`",
+      "instruction": "Stecke die grüne LED links oben ein, halte sie bündig an der Platine fest, löte beide Beinchen sauber an und kürze die überstehenden Drähte.",
+      "warning": "POLUNG! Das LANGE Beinchen (`+`) gehört in das OBERE Loch (beim Pluszeichen `+`)!",
+      "tech_info": "Eine LED (Leuchtdiode) ist ein Halbleiter-Bauteil, das wie ein elektrisches Einbahnstraßen-Ventil wirkt: Strom fließt nur von Plus (Anode, langes Bein) nach Minus (Kathode, flache Kante) und wandelt elektrische Energie direkt und sparsam in Licht um!",
+      "board_svg": "step_07_led.svg",
+      "comp_svg": "components/comp_led_3mm.svg"
+    },
+    {
+      "num": 8,
+      "title": "Power-Schiebeschalter",
+      "parts": "1× Power-Schiebeschalter (`OFF` / `ON`)",
+      "instruction": "Stecke den Schiebeschalter rechts oben ein, sodass der schwarze Hebel über den oberen Platinenrand hinausragt. Löte alle Pins inkl. der seitlichen Halte-Beinchen sauber fest.",
+      "warning": "Schalter vor dem Weiterarbeiten nach links auf `OFF` schieben.",
+      "tech_info": "Ohne Hauptschalter würde dein Taschencomputer dauerhaft Strom verbrauchen, bis die Batterie leer ist. Der Schiebeschalter unterbricht die Plus-Leitung der `3\u00A0V`-Knopfzelle mechanisch vollständig – auf `OFF` fließt exakt `0\u00A0mA`, sodass deine Batterie wochenlang hält!",
+      "board_svg": "step_08_slider_switch.svg",
+      "comp_svg": "components/comp_slider_switch.svg"
+    },
+    {
+      "num": 9,
+      "title": "Passiver Buzzer",
+      "parts": "1× Passiver Buzzer (`12\u00A0mm`)",
+      "instruction": "Stecke den runden schwarzen Lautsprecher rechts oben ein und löte beide Pins fest. (Falls ein kleiner Aufkleber über dem Loch klebt, ziehe ihn ab – dann klingt er viel klarer!)",
+      "warning": "POLUNG! Das Pluszeichen (`+`) am Buzzer-Gehäuse gehört nach OBEN!",
+      "tech_info": "Ein passiver Buzzer erzeugt keinen fixen Piepton – er funktioniert wie ein Mini-Lautsprecher! Der `ATtiny85` schaltet seinen Pin hunderte Male pro Sekunde ein und aus (z. B. `440\u00A0Hz` = Ton A). Dadurch schwingt die Membran und erzeugt echte Retro-Melodien!",
+      "board_svg": "step_09_buzzer.svg",
+      "comp_svg": "components/comp_buzzer.svg"
+    },
+    {
+      "num": 10,
+      "title": "CR2032 Batterie einsetzen",
+      "parts": "1× `3\u00A0V` Lithium Knopfzelle `CR2032`",
+      "instruction": "Prüfe zuerst: Power-Schalter auf `OFF`! Drehe die Platine um, fasse die Knopfzelle nur am Rand an und schiebe sie vorsichtig in den Halter, bis sie einrastet.",
+      "warning": "`+` & `CR2032` nach OBEN! Nicht mit Fingern gleichzeitig `+` & `−` berühren – entlädt sonst schnell!",
+      "tech_info": "In dieser flachen Lithium-Knopfzelle stecken `3\u00A0V` Spannung und rund `220\u00A0mAh` Kapazität – chemisch gespeicherte Energie, die im geschlossenen Stromkreis zu elektrischem Strom wird. Das reicht für `8\u00A0Mio.` Rechenschritte pro Sekunde und viele Stunden Spaß!",
+      "board_svg": "step_10_insert_battery.svg",
+      "comp_svg": "components/comp_cr2032_battery.svg"
+    },
+    {
+      "num": 11,
+      "title": "ATtiny85 einsetzen (mit {{tutor_role}}!)",
+      "parts": "1× `ATtiny85` Mikrocontroller",
+      "instruction": "Hole jetzt deine {{tutor_role}} dazu! Gemeinsam prüft ihr kurz alle Lötstellen auf Kurzschlüsse. Danach setzt ihr den `ATtiny85` vorsichtig mit der Kerbe nach OBEN in den `DIL-8` Sockel ein.",
+      "warning": "STOPP – MIT {{tutor_role}}! Beinchen nicht verbiegen, Kerbe/Punkt exakt nach OBEN!",
+      "tech_info": "Der `ATtiny85` ist ein ganzer Computer auf `9\u00A0×\u00A07\u00A0mm`: `8\u00A0MHz` Rechenwerk (CPU), `8\u00A0KB` Flash-Speicher für dein Programm, `512\u00A0B` Arbeitsspeicher (RAM) und `512\u00A0B` Dauerspeicher für Highscores – aufgebaut wie Chips in Autos, Smartwatches und Robotern!",
+      "board_svg": "step_11_insert_attiny85.svg",
+      "comp_svg": "components/comp_attiny85.svg"
+    }
+  ],
+  "page12_check": {
+    "heading": "Qualitäts-Check vor dem Einschalten",
+    "items": [
+      "Keine Lötbrücken (Kurzschlüsse) zwischen benachbarten Lötpunkten?",
+      "Alle überstehenden Drahtenden kurz abgezwickt?",
+      "Kerbe von `DIL-8` Sockel UND `ATtiny85` zeigen nach OBEN?",
+      "LED (`+`) langes Bein oben, Buzzer (`+`) oben, Batterie (`+`) sichtbar?",
+      "Power-Schalter kurz auf `ON`: Leuchtet die grüne Power-LED? (Das Display bleibt noch dunkel – dein `ATtiny85` bekommt sein Programm gleich auf Seite 14!)"
+    ]
+  },
+  "page13_apps": {
+    "heading": "Wähle deine Wunsch-App!",
+    "intro": "Dein Tiny Arc Buddy kann Retro-Spielekonsole ODER schlauer MINT-Taschenrechner sein! Keine Sorge: Wenn du später Lust auf ein anderes Spiel hast, lässt es sich jederzeit wechseln.",
+    "choice_title": "Meine Wunsch-App für heute (ankreuzen):",
+    "apps_list": [
+      "BrickBreaker",
+      "SpaceInvaders",
+      "Tetris",
+      "Snake",
+      "MINTTool",
+      "PeriodicTable"
+    ]
+  },
+  "page14_coding": {
+    "heading": "Software-Engineering: Dein eigener Code!",
+    "intro": "Diesen Schritt machst du gemeinsam mit deiner {{tutor_role}} am Laptop! Zusammen passt ihr echten `C`-Code an – genau die Programmiersprache der 1. Klasse an der {{school_name}}.",
+    "steps": [
+      "Schalter-Check: Power-Schalter auf `OFF` und Sound-Schalter (DIP) auf `OFF` (links) stellen!",
+      "Gemeinsam in der Arduino IDE öffnen: `File > Examples > TinyArcBuddy` und deine Wunsch-App wählen.",
+      "Mit deiner {{tutor_role}} zu `ZONE 1` scrollen und bei `OWNER_NAME` deinen Namen sowie bei `BUILD_DATE` das heutige Datum eintragen.",
+      "Deine {{tutor_role}} hält den `USBasp`-Stecker an die 6 Kontakte – du klickst auf `Upload`! (`USBasp` ist ein kleiner Programmier-Adapter: Er übersetzt deinen Code vom Laptop in elektrische Signale und überträgt ihn direkt in den Speicher des `ATtiny85`.)"
+    ],
+    "code_snippet": "// ZONE 1: APP SETTINGS (Ändere diese Zeilen!)\n#define OWNER_NAME  \"{{default_owner}}\"\n#define BUILD_DATE  \"{{default_date}}\"\n#define EVENT_LINE1 \"GIRLS' DAY\"\n#define EVENT_LINE2 \"@ HTL KAINDORF\"",
+    "tuning_tip": "Profi-Challenge: Gemeinsam mit deiner {{tutor_role}} kannst du in `ZONE 1` auch Leben, Spielgeschwindigkeit oder Melodie-Frequenzen (z. B. `440\u00A0Hz` = Ton A) anpassen!"
+  },
+  "page15_mission": {
+    "heading": "Mission erfüllt! Das kannst du jetzt!",
+    "intro": "Schiebe den Sound-Schalter nach rechts auf `ON` und den Power-Schalter auf `ON`. Wenn das Logo und dein eigener Name erscheinen, hast du deinen ganz eigenen Taschencomputer gelötet und programmiert!",
+    "congrats_bold": "Herzlichen Glückwunsch, {{student_role}}!",
+    "congrats_sub": "Eine echte Ingenieur-Leistung – auf deinen selbst gebauten Tiny Arc Buddy kannst du richtig stolz sein!",
+    "learned_title": "Dein Technik-Wissen von heute – darauf kannst du stolz sein:",
+    "learned_cards": [
+      {
+        "title": "Elektronik & Schaltungen",
+        "text": "Du weißt, wie Widerstände Strom begrenzen, warum LEDs gepolt sind und wie Taster einen Stromkreis schließen.",
+        "icon": "icons/icon_circuit.svg"
+      },
+      {
+        "title": "Löt-Technik & Fertigung",
+        "text": "Du kannst Bauteile mit der Biegelehre formen, saubere Kegel-Lötstellen setzen und Lötqualität fachkundig prüfen.",
+        "icon": "icons/icon_soldering_iron.svg"
+      },
+      {
+        "title": "Mikrocontroller & Display",
+        "text": "Du hast erlebt, wie der winzige `ATtiny85` mit `8\u00A0MHz` über nur zwei Leitungen tausende Lichtpunkte am Display steuert.",
+        "icon": "icons/icon_chip.svg"
+      },
+      {
+        "title": "Programmieren in C",
+        "text": "Du hast echten `C`-Code verändert und in den Flash-Speicher geladen – genau die Sprache der 1. Klasse an der {{school_name}}!",
+        "icon": "icons/icon_code.svg"
+      }
+    ],
+    "glossary_title": "Good to know – Dein Mini-Technik-Lexikon",
+    "glossary": [
+      { "term": "Volt (`V`)",   "desc": "Die elektrische Spannung – der „Druck“, der den Strom antreibt (deine Batterie hat `3\u00A0V`)." },
+      { "term": "Ampere (`A`)", "desc": "Die Stromstärke – wie viel Strom pro Sekunde fließt (`1\u00A0mA` = `0,001\u00A0Ampere`)." },
+      { "term": "Ohm (`Ω`)",    "desc": "Der elektrische Widerstand – wie stark ein Bauteil den Strom bremst (`10\u00A0kΩ` = `10.000\u00A0Ω`)." },
+      { "term": "CPU",          "desc": "Das Rechenwerk („Gehirn“) – führt Befehle aus (`ATtiny85`: `8\u00A0Mio.` pro Sekunde!)." },
+      { "term": "Byte (`B`)",   "desc": "Speicherplatz für ein Zeichen (z. B. `A`). `1\u00A0KB` entspricht rund `1.000\u00A0Byte`." },
+      { "term": "RAM",          "desc": "Schneller Kurzzeitspeicher im Betrieb – beim Ausschalten wird er wieder gelöscht." }
+    ]
+  },
+  "page16_back": {
+    "congrats": "Lust auf mehr Technik?",
+    "subtext": "Du hast heute bewiesen, was in dir steckt – du hast deinen eigenen Taschencomputer gelötet und programmiert! An der {{school_name}} lernst du genau diese Zukunftstechnologien: Informatik, Automatisierung, Mechatronik & Robotik – praxisnah, kreativ und im Team.",
+    "qr_caption": "Scanne den QR-Code & entdecke\ndeine Ausbildung an der {{school_name}}:",
+    "qr_url": "{{school_url}}",
+    "credits": "{{school_name}} · {{event_title}}\n{{school_motto}} · {{school_url}}",
+    "github_banner": "Alle Baupläne, Code & Unterlagen: `https://github.com/andkuc/TinyArcBuddy`"
+  }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#DCFCE7" stroke="#86EFAC" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Circuit loop -->
+    <rect x="4.0" y="5.0" width="12.0" height="10.0" rx="1.6" fill="none" stroke="#542282" stroke-width="0.85"/>
+    <!-- Top resistor symbol -->
+    <rect x="7.0" y="3.8" width="6.0" height="2.4" rx="0.6" fill="#7DD3FC" stroke="#0369A1" stroke-width="0.45"/>
+    <rect x="8.2" y="3.9" width="0.7" height="2.2" fill="#9A3412"/>
+    <rect x="9.6" y="3.9" width="0.7" height="2.2" fill="#09090B"/>
+    <rect x="11.0" y="3.9" width="0.7" height="2.2" fill="#EF4444"/>
+    <!-- Bottom glowing green LED -->
+    <circle cx="10.0" cy="15.0" r="2.2" fill="#22C55E" stroke="#15803D" stroke-width="0.5"/>
+    <circle cx="9.4" cy="14.4" r="0.6" fill="#DCFCE7"/>
+    <!-- Plus/Minus battery indicator on left -->
+    <circle cx="4.0" cy="10.0" r="1.7" fill="#F59E0B" stroke="#92400E" stroke-width="0.4"/>
+    <line x1="3.3" y1="10.0" x2="4.7" y2="10.0" stroke="#FFFFFF" stroke-width="0.55"/>
+    <line x1="4.0" y1="9.3" x2="4.0" y2="10.7" stroke="#FFFFFF" stroke-width="0.55"/>
+  </g>
+</svg>

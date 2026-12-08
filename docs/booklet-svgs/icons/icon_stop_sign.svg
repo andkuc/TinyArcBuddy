@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEE2E2" stroke="#EF4444" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Classic red octagon -->
+    <polygon points="7.2,3.0 12.8,3.0 17.0,7.2 17.0,12.8 12.8,17.0 7.2,17.0 3.0,12.8 3.0,7.2"
+             fill="#DC2626" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="7.5,3.7 12.5,3.7 16.3,7.5 16.3,12.5 12.5,16.3 7.5,16.3 3.7,12.5 3.7,7.5"
+             fill="none" stroke="#FEE2E2" stroke-width="0.35" stroke-linejoin="round"/>
+    <!-- Crisp white STOPP label -->
+    <text x="10.0" y="11.45" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="4.1">STOPP</text>
+  </g>
+</svg>

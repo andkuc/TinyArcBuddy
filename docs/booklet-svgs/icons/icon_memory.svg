@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Stacked memory modules (Flash + SRAM) -->
+    <rect x="3.5" y="4.0" width="13.0" height="5.2" rx="1.2" fill="#2563EB" stroke="#1E3A8A" stroke-width="0.45"/>
+    <circle cx="5.7" cy="6.6" r="0.85" fill="#93C5FD"/>
+    <line x1="7.8" y1="6.6" x2="14.4" y2="6.6" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="round"/>
+    <rect x="3.5" y="10.8" width="13.0" height="5.2" rx="1.2" fill="#15803D" stroke="#14532D" stroke-width="0.45"/>
+    <circle cx="5.7" cy="13.4" r="0.85" fill="#86EFAC"/>
+    <line x1="7.8" y1="13.4" x2="13.0" y2="13.4" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="round"/>
+  </g>
+</svg>

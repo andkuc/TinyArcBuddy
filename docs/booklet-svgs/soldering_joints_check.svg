@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140.0mm" height="36.0mm" viewBox="0 0 140.0 36.0">
+  <title>Tiny Arc Buddy - Lötstellen-Check</title>
+  <defs>
+    <!-- Purple Tiny Arc Buddy PCB surface gradient -->
+    <linearGradient id="pcbGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B30A3"/>
+      <stop offset="28%" stop-color="#542282"/>
+      <stop offset="100%" stop-color="#3B155E"/>
+    </linearGradient>
+    <!-- Silver HASL pad gradient -->
+    <linearGradient id="padGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="55%" stop-color="#B8C5D6"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Metallic lead pin -->
+    <linearGradient id="pinGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="35%" stop-color="#F1F5F9"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Shiny solder fillet -->
+    <linearGradient id="solderShiny" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#E2E8F0"/>
+      <stop offset="68%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Dull cold joint solder -->
+    <linearGradient id="solderDull" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="55%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <!-- Overheated/burnt joint -->
+    <linearGradient id="solderBurnt" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <!-- Soldering iron barrel -->
+    <linearGradient id="ironMetal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="38%" stop-color="#F1F5F9"/>
+      <stop offset="72%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <!-- Heated iron tip -->
+    <linearGradient id="ironTipHot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="65%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <!-- Solder wire -->
+    <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="45%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Perfect joint glow -->
+    <radialGradient id="perfectGlow" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FDE047" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="0.8" y="0.8" width="138.4" height="34.4" rx="2.7"/>
+    </clipPath>
+  </defs>
+  <g id="Background">
+    <rect x="0.5" y="0.5" width="139.0" height="35.0" rx="3.0" fill="#FFFFFF"/>
+  </g>
+  <g id="Content" clip-path="url(#cardClip)">
+    <g id="Side-Title">
+      <text x="4.6" y="19.2" text-anchor="middle" fill="#542282"
+            font-family="Titillium Web" font-weight="bold" font-size="3.4"
+            transform="rotate(-90 4.6 18.0)">LÖT-CHECK</text>
+    </g>
+  <g id="Section-Joints-Check">
+    <rect x="8.0" y="16.00" width="128.0" height="17.50" rx="2.0" fill="url(#pcbGrad)" stroke="#371357" stroke-width="0.45"/>
+    <line x1="9.5" y1="16.40" x2="134.5" y2="16.40" stroke="#A855F7" stroke-width="0.35" opacity="0.45"/>
+    <circle cx="19.50" cy="15.10" r="8.2" fill="url(#perfectGlow)"/>
+    <g>
+      <ellipse cx="19.50" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="19.50" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <!-- Concave volcano skirt -->
+      <path d="M 15.40,18.90
+               Q 17.80,17.00 18.15,13.40
+               L 20.85,13.40
+               Q 21.20,17.00 23.60,18.90
+               A 4.1 1.75 0 0 1 15.40,18.90 Z"
+            fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.40" stroke-linejoin="round"/>
+      <!-- Specular sheen -->
+      <path d="M 17.10,18.70 Q 18.30,17.10 18.70,14.20"
+            fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round" opacity="0.85"/>
+      <!-- Exposed lead tip -->
+      <ellipse cx="19.50" cy="13.20" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <circle cx="19.50" cy="6.20" r="2.7" fill="#16A34A"/>
+    <path d="M 18.30,6.20 L 19.20,7.10 L 20.90,5.20" fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <g>
+      <ellipse cx="40.00" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="40.00" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <circle cx="40.00" cy="16.00" r="4.8" fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.40"/>
+    <ellipse cx="38.50" cy="14.10" rx="1.4" ry="0.9" fill="#FFFFFF" opacity="0.65" transform="rotate(-25 38.50 14.10)"/>
+    <g>
+      <ellipse cx="60.50" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="60.50" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <rect x="59.15" y="12.40" width="2.7" height="6.20" fill="url(#pinGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="60.50" cy="12.40" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <path d="M 57.80,18.90 Q 59.10,17.00 59.15,16.40 L 61.85,16.40 Q 61.90,17.00 63.20,18.90 A 2.7 1.05 0 0 1 57.80,18.90 Z" fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.34"/>
+    <g>
+      <ellipse cx="81.00" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="81.00" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <path d="M 77.90,18.40 C 76.80,15.80 78.20,13.60 81.00,13.60 C 83.80,13.60 85.20,15.80 84.10,18.40 Q 81.00,19.50 77.90,18.40 Z" fill="url(#solderDull)" stroke="#1E293B" stroke-width="0.40"/>
+    <ellipse cx="81.00" cy="13.40" rx="1.35" ry="0.58" fill="#CBD5E1" stroke="#1E293B" stroke-width="0.36"/>
+    <ellipse cx="101.50" cy="18.80" rx="5.6" ry="2.5" fill="#0F172A" opacity="0.65"/>
+    <path d="M 97.50,18.90 Q 99.80,17.00 100.15,13.40 L 102.85,13.40 Q 103.20,17.00 105.50,18.90 A 4.0 1.7 0 0 1 97.50,18.90 Z" fill="url(#solderBurnt)" stroke="#090D16" stroke-width="0.40"/>
+    <ellipse cx="101.50" cy="13.20" rx="1.35" ry="0.60" fill="#64748B" stroke="#090D16" stroke-width="0.36"/>
+    <g>
+      <ellipse cx="119.60" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="119.60" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <ellipse cx="127.40" cy="18.60" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="127.40" cy="18.60" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <path d="M 116.00,18.90 Q 118.00,17.10 118.30,13.60 L 120.90,13.60 Q 123.50,16.50 126.10,13.60 L 128.70,13.60 Q 129.00,17.10 131.00,18.90 Q 123.50,20.40 116.00,18.90 Z" fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.40" stroke-linejoin="round"/>
+    <ellipse cx="119.60" cy="13.40" rx="1.3" ry="0.58" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.35"/>
+    <ellipse cx="127.40" cy="13.40" rx="1.3" ry="0.58" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.35"/>
+    <circle cx="40.00" cy="6.20" r="2.3" fill="#DC2626"/>
+    <path d="M 39.05,5.25 L 40.95,7.15 M 40.95,5.25 L 39.05,7.15" stroke="#FFFFFF" stroke-width="0.60" stroke-linecap="round"/>
+    <circle cx="60.50" cy="6.20" r="2.3" fill="#DC2626"/>
+    <path d="M 59.55,5.25 L 61.45,7.15 M 61.45,5.25 L 59.55,7.15" stroke="#FFFFFF" stroke-width="0.60" stroke-linecap="round"/>
+    <circle cx="81.00" cy="6.20" r="2.3" fill="#DC2626"/>
+    <path d="M 80.05,5.25 L 81.95,7.15 M 81.95,5.25 L 80.05,7.15" stroke="#FFFFFF" stroke-width="0.60" stroke-linecap="round"/>
+    <circle cx="101.50" cy="6.20" r="2.3" fill="#DC2626"/>
+    <path d="M 100.55,5.25 L 102.45,7.15 M 102.45,5.25 L 100.55,7.15" stroke="#FFFFFF" stroke-width="0.60" stroke-linecap="round"/>
+    <circle cx="123.50" cy="6.20" r="2.3" fill="#DC2626"/>
+    <path d="M 122.55,5.25 L 124.45,7.15 M 124.45,5.25 L 122.55,7.15" stroke="#FFFFFF" stroke-width="0.60" stroke-linecap="round"/>
+    <text x="19.50" y="23.80" text-anchor="middle" fill="#86EFAC" font-family="Titillium Web" font-weight="bold" font-size="2.55">Perfekt!</text>
+    <text x="19.50" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">Glänzender</text>
+    <text x="19.50" y="29.60" text-anchor="middle" fill="#CBD5E1" font-family="Titillium Web" font-size="2.10">Vulkan</text>
+    <text x="40.00" y="23.80" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Zu viel</text>
+    <text x="40.00" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">Lötzinn</text>
+    <text x="40.00" y="29.60" text-anchor="middle" fill="#CBD5E1" font-family="Titillium Web" font-size="2.10">(Kugel)</text>
+    <text x="60.50" y="23.80" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Zu wenig</text>
+    <text x="60.50" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">Lötzinn</text>
+    <text x="81.00" y="23.80" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Kalte</text>
+    <text x="81.00" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">Lötstelle</text>
+    <text x="81.00" y="29.60" text-anchor="middle" fill="#CBD5E1" font-family="Titillium Web" font-size="2.10">(matt)</text>
+    <text x="101.50" y="23.80" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Zu heiß</text>
+    <text x="101.50" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">verbrannt</text>
+    <text x="123.50" y="23.80" text-anchor="middle" fill="#FCA5A5" font-family="Titillium Web" font-weight="bold" font-size="2.55">Kurzschluss</text>
+    <text x="123.50" y="26.80" text-anchor="middle" fill="#E2E8F0" font-family="Titillium Web" font-weight="bold" font-size="2.25">(Brücke)</text>
+  </g>
+  </g>
+  <g id="Card-Border">
+    <rect x="0.5" y="0.5" width="139.0" height="35.0" rx="3.0" fill="none" stroke="#CBD5E1" stroke-width="0.6"/>
+  </g>
+</svg>

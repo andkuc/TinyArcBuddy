@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#EDE9FE" stroke="#A78BFA" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Dark IDE screen -->
+    <rect x="2.6" y="4.2" width="14.8" height="11.6" rx="1.8" fill="#0F172A" stroke="#542282" stroke-width="0.6"/>
+    <!-- Window dots -->
+    <circle cx="4.5" cy="5.8" r="0.5" fill="#EF4444"/>
+    <circle cx="6.0" cy="5.8" r="0.5" fill="#F59E0B"/>
+    <circle cx="7.5" cy="5.8" r="0.5" fill="#22C55E"/>
+    <!-- </> vector glyphs -->
+    <polyline points="7.4,9.2 5.2,11.2 7.4,13.2" fill="none" stroke="#38BDF8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="10.8" y1="8.7" x2="9.2" y2="13.7" stroke="#F59E0B" stroke-width="1.1" stroke-linecap="round"/>
+    <polyline points="12.6,9.2 14.8,11.2 12.6,13.2" fill="none" stroke="#38BDF8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

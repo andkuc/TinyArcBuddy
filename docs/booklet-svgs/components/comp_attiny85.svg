@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="28mm" viewBox="0 0 40 28">
+  <title>ATtiny85 Mikrocontroller (DIP-8)</title>
+  <g id="ATtiny85">
+    <rect x="9.6" y="5.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="9.6" y="9.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="9.6" y="13.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="9.6" y="17.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="28.0" y="5.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="28.0" y="9.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="28.0" y="13.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="28.0" y="17.5" width="2.4" height="1.4" fill="#CBD5E1" stroke="#475569" stroke-width="0.3"/>
+    <rect x="12" y="3.0" width="16" height="19" rx="0.9" fill="#111827" stroke="#334155" stroke-width="0.7"/>
+    <path d="M 17.2 3.0 A 2.8 2.8 0 0 0 22.8 3.0 Z" fill="#FF6B00"/>
+    <circle cx="15.2" cy="6.5" r="1.1" fill="#F8FAFC"/>
+    <text x="20" y="14.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas" font-weight="bold" font-size="2.7">ATtiny85</text>
+    <text x="20" y="26.4" text-anchor="middle" fill="#D97706" font-family="Titillium Web" font-weight="bold" font-size="2.75">Kerbe oben!</text>
+  </g>
+</svg>

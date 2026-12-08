@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#DCFCE7" stroke="#86EFAC" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Clipboard body -->
+    <rect x="4.2" y="4.2" width="11.6" height="13.2" rx="1.4" fill="#FFFFFF" stroke="#15803D" stroke-width="0.65"/>
+    <!-- Top clip -->
+    <rect x="7.4" y="2.8" width="5.2" height="2.4" rx="0.8" fill="#15803D"/>
+    <!-- 3 checked rows -->
+    <polyline points="5.8,7.9 6.6,8.7 8.1,7.0" fill="none" stroke="#15803D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="9.4" y1="8.0" x2="14.0" y2="8.0" stroke="#475569" stroke-width="0.75" stroke-linecap="round"/>
+    <polyline points="5.8,11.1 6.6,11.9 8.1,10.2" fill="none" stroke="#15803D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="9.4" y1="11.2" x2="14.0" y2="11.2" stroke="#475569" stroke-width="0.75" stroke-linecap="round"/>
+    <polyline points="5.8,14.3 6.6,15.1 8.1,13.4" fill="none" stroke="#15803D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="9.4" y1="14.4" x2="13.0" y2="14.4" stroke="#475569" stroke-width="0.75" stroke-linecap="round"/>
+  </g>
+</svg>

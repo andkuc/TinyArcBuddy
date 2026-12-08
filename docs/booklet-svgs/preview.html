@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<title>Tiny Arc Buddy – Booklet SVG Vorschau (Option D)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 28px; }
+  h1 { margin-top: 0; color: #542282; }
+  h2 { margin-top: 32px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+  .card img { max-width: 100%; height: 190px; object-fit: contain; }
+  .card p { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #334155; }
+</style>
+</head>
+<body>
+  <h1>Tiny Arc Buddy – Booklet SVG Assets (Option D: Spotlight + Außen-Callouts)</h1>
+  <p>Alle SVGs im Maßstab 1:1 mm mit getrennten Adobe-Illustrator-Ebenen (<code>PCB-Board</code>, <code>Copper-Traces</code>, <code>Silkscreen</code>, <code>Solder-Pads</code>, <code>Components-Installed</code>, <code>Components-Current-Step</code>, <code>Step-Highlights</code>).</p>
+
+  <h2>Master-Grafiken &amp; Schaumstoff-Inlay</h2>
+  <div class="grid">
+    <div class="card"><img src="master_pcb_bare.svg" alt="Master PCB (unbestueckt, Vorderseite)"/><p>Master PCB (unbestueckt, Vorderseite)</p></div>
+    <div class="card"><img src="master_pcb_top.svg" alt="Master PCB (komplett bestueckt, Vorderseite)"/><p>Master PCB (komplett bestueckt, Vorderseite)</p></div>
+    <div class="card"><img src="master_pcb_bottom.svg" alt="Master PCB (Rueckseite mit CR2032)"/><p>Master PCB (Rueckseite mit CR2032)</p></div>
+    <div class="card"><img src="inlay_cutout_outline.svg" alt="Laser-Cutout 1:1 fuer Schaumstoff-Inlay"/><p>Laser-Cutout 1:1 fuer Schaumstoff-Inlay</p></div>
+  </div>
+
+  <h2>12 Schritt-fuer-Schritt Aufbau-SVGs</h2>
+  <div class="grid">
+    <div class="card"><img src="step_01_resistors.svg" alt="Schritt 1: Alle 5 Widerstaende (3x 10k, 1x 68k, 1x 680R)"/><p>Schritt 1: Alle 5 Widerstaende (3x 10k, 1x 68k, 1x 680R)</p></div>
+    <div class="card"><img src="step_02_buttons.svg" alt="Schritt 2: 3x Drucktaster (LEFT, RIGHT, FIRE)"/><p>Schritt 2: 3x Drucktaster (LEFT, RIGHT, FIRE)</p></div>
+    <div class="card"><img src="step_03_dil8_socket.svg" alt="Schritt 3: DIL-8 Sockel (Kerbe OBEN!)"/><p>Schritt 3: DIL-8 Sockel (Kerbe OBEN!)</p></div>
+    <div class="card"><img src="step_04_dip_switch.svg" alt="Schritt 4: 1P DIP-Schalter (S1 - ON rechts!)"/><p>Schritt 4: 1P DIP-Schalter (S1 - ON rechts!)</p></div>
+    <div class="card"><img src="step_05_cr2032_holder.svg" alt="Schritt 5: CR2032 Batteriehalter (RÜCKSEITE!)"/><p>Schritt 5: CR2032 Batteriehalter (RÜCKSEITE!)</p></div>
+    <div class="card"><img src="step_06_oled.svg" alt="Schritt 6: 0,96-Zoll OLED Display"/><p>Schritt 6: 0,96-Zoll OLED Display</p></div>
+    <div class="card"><img src="step_07_led.svg" alt="Schritt 7: LED 3 mm (+ langes Bein OBEN!)"/><p>Schritt 7: LED 3 mm (+ langes Bein OBEN!)</p></div>
+    <div class="card"><img src="step_08_slider_switch.svg" alt="Schritt 8: Power-Schiebeschalter (S4)"/><p>Schritt 8: Power-Schiebeschalter (S4)</p></div>
+    <div class="card"><img src="step_09_buzzer.svg" alt="Schritt 9: Passiver Buzzer (+ OBEN!)"/><p>Schritt 9: Passiver Buzzer (+ OBEN!)</p></div>
+    <div class="card"><img src="step_10_insert_battery.svg" alt="Schritt 10: CR2032 Batterie einsetzen (+ sichtbar!)"/><p>Schritt 10: CR2032 Batterie einsetzen (+ sichtbar!)</p></div>
+    <div class="card"><img src="step_11_insert_attiny85.svg" alt="Schritt 11: ATtiny85 mit Tutorin einsetzen (Kerbe!)"/><p>Schritt 11: ATtiny85 mit Tutorin einsetzen (Kerbe!)</p></div>
+    <div class="card"><img src="step_12_finished.svg" alt="Schritt 12: Fertiger Tiny Arc Buddy!"/><p>Schritt 12: Fertiger Tiny Arc Buddy!</p></div>
+  </div>
+
+  <h2>13 Einzel-Bauteil-SVGs (fuer InDesign / Bauteil-Legende)</h2>
+  <div class="grid">
+    <div class="card"><img src="components/comp_resistor_10k.svg" alt="Widerstand 10 kOhm (1%, 3x)"/><p>Widerstand 10 kOhm (1%, 3x)</p></div>
+    <div class="card"><img src="components/comp_resistor_68k.svg" alt="Widerstand 68 kOhm (1%, 1x)"/><p>Widerstand 68 kOhm (1%, 1x)</p></div>
+    <div class="card"><img src="components/comp_resistor_680r.svg" alt="Widerstand 680 Ohm (1%, 1x)"/><p>Widerstand 680 Ohm (1%, 1x)</p></div>
+    <div class="card"><img src="components/comp_dip_switch.svg" alt="1-fach DIP-Schalter (Sound ON/OFF)"/><p>1-fach DIP-Schalter (Sound ON/OFF)</p></div>
+    <div class="card"><img src="components/comp_dil8_socket.svg" alt="DIL-8 Sockel (Kerbe oben!)"/><p>DIL-8 Sockel (Kerbe oben!)</p></div>
+    <div class="card"><img src="components/comp_tactile_button.svg" alt="Drucktaster 6x6 mm (3x)"/><p>Drucktaster 6x6 mm (3x)</p></div>
+    <div class="card"><img src="components/comp_led_3mm.svg" alt="LED 3 mm (+ langes Bein!)"/><p>LED 3 mm (+ langes Bein!)</p></div>
+    <div class="card"><img src="components/comp_slider_switch.svg" alt="Power-Schiebeschalter"/><p>Power-Schiebeschalter</p></div>
+    <div class="card"><img src="components/comp_buzzer.svg" alt="Passiver Buzzer 12 mm"/><p>Passiver Buzzer 12 mm</p></div>
+    <div class="card"><img src="components/comp_cr2032_holder.svg" alt="CR2032 Halter (RÜCKSEITE!)"/><p>CR2032 Halter (RÜCKSEITE!)</p></div>
+    <div class="card"><img src="components/comp_oled_096.svg" alt="0,96-Zoll OLED Display"/><p>0,96-Zoll OLED Display</p></div>
+    <div class="card"><img src="components/comp_cr2032_battery.svg" alt="3V Knopfzelle CR2032 (+ oben!)"/><p>3V Knopfzelle CR2032 (+ oben!)</p></div>
+    <div class="card"><img src="components/comp_attiny85.svg" alt="ATtiny85 Mikrocontroller (DIP-8)"/><p>ATtiny85 Mikrocontroller (DIP-8)</p></div>
+    <div class="card"><img src="components/comp_solder_wire.svg" alt="Lötzinn (bleifrei)"/><p>Lötzinn (bleifrei)</p></div>
+    <div class="card"><img src="components/comp_resistors_all3.svg" alt="Alle 3 Widerstandswerte (680R, 10k, 68k)"/><p>Alle 3 Widerstandswerte (680R, 10k, 68k)</p></div>
+  </div>
+
+  <h2>Zusatz-Infografiken für das 16-Seiten-A5-Booklet</h2>
+  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+    <div class="card"><img src="safety_rules.svg" alt="4 Goldene Sicherheitsregeln (S. 2)" style="height:210px;"/><p>4 Goldene Sicherheitsregeln (S. 2)</p></div>
+    <div class="card"><img src="attiny85_inside.svg" alt="Röntgenblick ATtiny85: Gehirn &amp; Gedächtnis (S. 3)" style="height:210px;"/><p>Röntgenblick ATtiny85: Gehirn &amp; Gedächtnis (S. 3)</p></div>
+    <div class="card"><img src="anatomy_board.svg" alt="Anatomie der Platine (S. 3)" style="height:210px;"/><p>Anatomie der Platine (S. 3)</p></div>
+    <div class="card"><img src="resistor_color_table.svg" alt="5-Band Farbcode-Spickzettel (S. 4)" style="height:210px;"/><p>5-Band Farbcode-Spickzettel (S. 4)</p></div>
+    <div class="card"><img src="app_previews.svg" alt="App-Katalog: 6 OLED-Vorschauen (S. 13)" style="height:210px;"/><p>App-Katalog: 6 OLED-Vorschauen (S. 13)</p></div>
+    <div class="card"><img src="flash_prep_diagram.svg" alt="Schalter-Check vorm Programmieren (S. 14)" style="height:210px;"/><p>Schalter-Check vorm Programmieren (S. 14)</p></div>
+    <div class="card"><img src="github_qr.svg" alt="Scannbarer GitHub QR-Code (S. 16)" style="height:210px;"/><p>Scannbarer GitHub QR-Code (S. 16)</p></div>
+  </div>
+</body>
+</html>

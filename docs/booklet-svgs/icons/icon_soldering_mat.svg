@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Light-blue silicone soldering mat -->
+    <rect x="2.4" y="4.2" width="15.2" height="11.6" rx="1.4" fill="#38BDF8" stroke="#0284C7" stroke-width="0.55"/>
+    <!-- Molded top component pockets -->
+    <rect x="3.5" y="5.2" width="2.6" height="2.2" rx="0.4" fill="#7DD3FC" stroke="#0284C7" stroke-width="0.35"/>
+    <rect x="6.7" y="5.2" width="2.6" height="2.2" rx="0.4" fill="#7DD3FC" stroke="#0284C7" stroke-width="0.35"/>
+    <rect x="9.9" y="5.2" width="2.6" height="2.2" rx="0.4" fill="#7DD3FC" stroke="#0284C7" stroke-width="0.35"/>
+    <rect x="13.1" y="5.2" width="3.4" height="2.2" rx="0.4" fill="#7DD3FC" stroke="#0284C7" stroke-width="0.35"/>
+    <!-- Central work pad area -->
+    <rect x="3.5" y="8.2" width="9.0" height="5.2" rx="0.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="0.32"/>
+    <!-- Side screw / parts tray -->
+    <rect x="13.1" y="8.2" width="3.4" height="5.2" rx="0.4" fill="#7DD3FC" stroke="#0284C7" stroke-width="0.35"/>
+    <circle cx="14.8" cy="9.7" r="0.6" fill="#0284C7" opacity="0.45"/>
+    <circle cx="14.8" cy="11.8" r="0.6" fill="#0284C7" opacity="0.45"/>
+    <!-- Ruler ticks along bottom edge -->
+    <g stroke="#0369A1" stroke-width="0.35" stroke-linecap="round">
+      <line x1="4.0" y1="14.2" x2="4.0" y2="15.2"/>
+      <line x1="6.0" y1="14.5" x2="6.0" y2="15.2"/>
+      <line x1="8.0" y1="14.2" x2="8.0" y2="15.2"/>
+      <line x1="10.0" y1="14.5" x2="10.0" y2="15.2"/>
+      <line x1="12.0" y1="14.2" x2="12.0" y2="15.2"/>
+      <line x1="14.0" y1="14.5" x2="14.0" y2="15.2"/>
+      <line x1="16.0" y1="14.2" x2="16.0" y2="15.2"/>
+    </g>
+  </g>
+</svg>

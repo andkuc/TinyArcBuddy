@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140.0mm" height="47.0mm" viewBox="0 0 140.0 47.0">
+  <title>Tiny Arc Buddy - 4 Schritte beim Löten</title>
+  <defs>
+    <!-- Purple Tiny Arc Buddy PCB surface gradient -->
+    <linearGradient id="pcbGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B30A3"/>
+      <stop offset="28%" stop-color="#542282"/>
+      <stop offset="100%" stop-color="#3B155E"/>
+    </linearGradient>
+    <!-- Silver HASL pad gradient -->
+    <linearGradient id="padGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="55%" stop-color="#B8C5D6"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Metallic lead pin -->
+    <linearGradient id="pinGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="35%" stop-color="#F1F5F9"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Shiny solder fillet -->
+    <linearGradient id="solderShiny" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#E2E8F0"/>
+      <stop offset="68%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Dull cold joint solder -->
+    <linearGradient id="solderDull" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="55%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <!-- Overheated/burnt joint -->
+    <linearGradient id="solderBurnt" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <!-- Soldering iron barrel -->
+    <linearGradient id="ironMetal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="38%" stop-color="#F1F5F9"/>
+      <stop offset="72%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <!-- Heated iron tip -->
+    <linearGradient id="ironTipHot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="65%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <!-- Solder wire -->
+    <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="45%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <!-- Perfect joint glow -->
+    <radialGradient id="perfectGlow" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FDE047" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="0.8" y="0.8" width="138.4" height="45.4" rx="2.7"/>
+    </clipPath>
+  </defs>
+  <g id="Background">
+    <rect x="0.5" y="0.5" width="139.0" height="46.0" rx="3.0" fill="#FFFFFF"/>
+  </g>
+  <g id="Content" clip-path="url(#cardClip)">
+    <g id="Side-Title">
+      <text x="4.6" y="24.7" text-anchor="middle" fill="#542282"
+            font-family="Titillium Web" font-weight="bold" font-size="3.4"
+            transform="rotate(-90 4.6 23.5)">4 SCHRITTE</text>
+    </g>
+  <g id="Section-4-Steps">
+    <rect x="8.0" y="20.50" width="128.0" height="15.20" rx="2.0" fill="url(#pcbGrad)" stroke="#371357" stroke-width="0.45"/>
+    <line x1="9.5" y1="20.90" x2="134.5" y2="20.90" stroke="#A855F7" stroke-width="0.35" opacity="0.45"/>
+    <g>
+      <ellipse cx="25.00" cy="22.80" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="25.00" cy="22.80" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <rect x="23.65" y="16.40" width="2.7" height="6.40" fill="url(#pinGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="25.00" cy="16.40" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <path d="M 21.20,20.30 Q 20.20,18.80 21.20,17.30" fill="none" stroke="#F97316" stroke-width="0.45" stroke-linecap="round"/>
+    <path d="M 19.80,20.80 Q 18.80,19.30 19.80,17.80" fill="none" stroke="#FB923C" stroke-width="0.38" stroke-linecap="round"/>
+    <g transform="translate(26.55,22.60) rotate(27)">
+      <!-- Tapered hot chisel tip -->
+      <path d="M 0,0 L -1.55,-5.8 L 1.55,-5.8 Z" fill="url(#ironTipHot)" stroke="#1E293B" stroke-width="0.38" stroke-linejoin="round"/>
+      <!-- Mid shaft -->
+      <rect x="-1.65" y="-12.5" width="3.3" height="6.8" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Collar nut -->
+      <rect x="-2.35" y="-14.6" width="4.7" height="2.2" rx="0.45" fill="#475569" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Upper barrel (extends cleanly to top card edge) -->
+      <rect x="-2.05" y="-26.0" width="4.1" height="11.5" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+    </g>
+    <g>
+      <ellipse cx="56.50" cy="22.80" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="56.50" cy="22.80" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <rect x="55.15" y="16.40" width="2.7" height="6.40" fill="url(#pinGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="56.50" cy="16.40" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <path d="M 51.10,0.00 C 51.90,9.00 53.30,18.30 55.10,22.30" fill="none" stroke="#1E293B" stroke-width="1.65" stroke-linecap="round"/>
+    <path d="M 51.10,0.00 C 51.90,9.00 53.30,18.30 55.10,22.30" fill="none" stroke="url(#wireGrad)" stroke-width="1.0" stroke-linecap="round"/>
+    <path d="M 53.90,23.20 Q 56.50,20.40 59.10,23.20 A 2.6 1.15 0 0 1 53.90,23.20 Z" fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.34"/>
+    <g transform="translate(58.15,22.50) rotate(27)">
+      <!-- Tapered hot chisel tip -->
+      <path d="M 0,0 L -1.55,-5.8 L 1.55,-5.8 Z" fill="url(#ironTipHot)" stroke="#1E293B" stroke-width="0.38" stroke-linejoin="round"/>
+      <!-- Mid shaft -->
+      <rect x="-1.65" y="-12.5" width="3.3" height="6.8" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Collar nut -->
+      <rect x="-2.35" y="-14.6" width="4.7" height="2.2" rx="0.45" fill="#475569" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Upper barrel (extends cleanly to top card edge) -->
+      <rect x="-2.05" y="-26.0" width="4.1" height="11.5" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+    </g>
+    <g>
+      <ellipse cx="88.00" cy="22.80" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="88.00" cy="22.80" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <!-- Concave volcano skirt -->
+      <path d="M 83.90,23.10
+               Q 86.30,21.20 86.65,17.60
+               L 89.35,17.60
+               Q 89.70,21.20 92.10,23.10
+               A 4.1 1.75 0 0 1 83.90,23.10 Z"
+            fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.40" stroke-linejoin="round"/>
+      <!-- Specular sheen -->
+      <path d="M 85.60,22.90 Q 86.80,21.30 87.20,18.40"
+            fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round" opacity="0.85"/>
+      <!-- Exposed lead tip -->
+      <ellipse cx="88.00" cy="17.40" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <g transform="translate(90.30,21.80) rotate(27)">
+      <!-- Tapered hot chisel tip -->
+      <path d="M 0,0 L -1.55,-5.8 L 1.55,-5.8 Z" fill="url(#ironTipHot)" stroke="#1E293B" stroke-width="0.38" stroke-linejoin="round"/>
+      <!-- Mid shaft -->
+      <rect x="-1.65" y="-12.5" width="3.3" height="6.8" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Collar nut -->
+      <rect x="-2.35" y="-14.6" width="4.7" height="2.2" rx="0.45" fill="#475569" stroke="#1E293B" stroke-width="0.38"/>
+      <!-- Upper barrel (extends cleanly to top card edge) -->
+      <rect x="-2.05" y="-26.0" width="4.1" height="11.5" rx="0.3" fill="url(#ironMetal)" stroke="#1E293B" stroke-width="0.38"/>
+    </g>
+    <g>
+      <ellipse cx="119.50" cy="22.80" rx="4.2" ry="1.85" fill="url(#padGrad)" stroke="#1E293B" stroke-width="0.38"/>
+      <ellipse cx="119.50" cy="22.80" rx="1.95" ry="0.88" fill="#1E142B"/>
+    </g>
+    <g>
+      <!-- Concave volcano skirt -->
+      <path d="M 115.40,23.10
+               Q 117.80,21.20 118.15,17.60
+               L 120.85,17.60
+               Q 121.20,21.20 123.60,23.10
+               A 4.1 1.75 0 0 1 115.40,23.10 Z"
+            fill="url(#solderShiny)" stroke="#1E293B" stroke-width="0.40" stroke-linejoin="round"/>
+      <!-- Specular sheen -->
+      <path d="M 117.10,22.90 Q 118.30,21.30 118.70,18.40"
+            fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round" opacity="0.85"/>
+      <!-- Exposed lead tip -->
+      <ellipse cx="119.50" cy="17.40" rx="1.35" ry="0.62" fill="#E2E8F0" stroke="#1E293B" stroke-width="0.36"/>
+    </g>
+    <circle cx="16.80" cy="11.20" r="3.4" fill="#542282" stroke="#FFFFFF" stroke-width="0.45"/>
+    <text x="16.80" y="12.56" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="3.9">1</text>
+    <circle cx="46.70" cy="11.20" r="3.4" fill="#542282" stroke="#FFFFFF" stroke-width="0.45"/>
+    <text x="46.70" y="12.56" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="3.9">2</text>
+    <circle cx="79.80" cy="11.20" r="3.4" fill="#542282" stroke="#FFFFFF" stroke-width="0.45"/>
+    <text x="79.80" y="12.56" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="3.9">3</text>
+    <circle cx="111.30" cy="11.20" r="3.4" fill="#542282" stroke="#FFFFFF" stroke-width="0.45"/>
+    <text x="111.30" y="12.56" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="3.9">4</text>
+    <text x="25.00" y="27.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Pad &amp; Beinchen</text>
+    <text x="25.00" y="30.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">erhitzen</text>
+    <text x="25.00" y="33.30" text-anchor="middle" fill="#FFD166" font-family="Titillium Web" font-style="italic" font-weight="bold" font-size="2.35">1–2 Sek.</text>
+    <text x="56.50" y="27.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Lötzinn an</text>
+    <text x="56.50" y="30.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">heiße Stelle</text>
+    <text x="56.50" y="33.30" text-anchor="middle" fill="#FFD166" font-family="Titillium Web" font-style="italic" font-weight="bold" font-size="2.35">zugeben</text>
+    <text x="88.00" y="27.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Zinn weg,</text>
+    <text x="88.00" y="30.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">kurz halten</text>
+    <text x="88.00" y="33.30" text-anchor="middle" fill="#FFD166" font-family="Titillium Web" font-style="italic" font-weight="bold" font-size="2.35">1 Sek.</text>
+    <text x="119.50" y="27.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">Abkühlen</text>
+    <text x="119.50" y="30.30" text-anchor="middle" fill="#FFFFFF" font-family="Titillium Web" font-weight="bold" font-size="2.55">lassen</text>
+    <text x="119.50" y="33.30" text-anchor="middle" fill="#FFD166" font-family="Titillium Web" font-style="italic" font-weight="bold" font-size="2.35">Nicht pusten!</text>
+    <rect x="8.0" y="38.10" width="128.0" height="6.8" rx="1.5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.35"/>
+    <text x="72.0" y="40.60" text-anchor="middle" fill="#92400E" font-family="Titillium Web" font-weight="bold" font-size="2.35">Profi-Tipp: Lötspitze vor dem Start &amp; alle paar Lötstellen am Schwamm abstreifen</text>
+    <text x="72.0" y="43.30" text-anchor="middle" fill="#92400E" font-family="Titillium Web" font-size="2.25">und ganz dünn verzinnen – so fließt die Wärme sofort!</text>
+  </g>
+  </g>
+  <g id="Card-Border">
+    <rect x="0.5" y="0.5" width="139.0" height="46.0" rx="3.0" fill="none" stroke="#CBD5E1" stroke-width="0.6"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Red-amber triangle -->
+    <polygon points="10.0,3.2 17.0,16.0 3.0,16.0" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.15" stroke-linejoin="round"/>
+    <!-- Exclamation mark -->
+    <line x1="10.0" y1="7.4" x2="10.0" y2="11.9" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="10.0" cy="14.0" r="0.95" fill="#DC2626"/>
+  </g>
+</svg>

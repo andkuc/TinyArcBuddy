@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Top crown -->
+    <rect x="8.6" y="2.6" width="2.8" height="1.3" rx="0.4" fill="#542282"/>
+    <line x1="10.0" y1="3.9" x2="10.0" y2="5.0" stroke="#542282" stroke-width="0.9"/>
+    <!-- Watch circle -->
+    <circle cx="10.0" cy="11.0" r="6.0" fill="#FFFFFF" stroke="#542282" stroke-width="0.95"/>
+    <!-- 3-second highlight arc -->
+    <path d="M 10.0 11.0 L 10.0 6.2 A 4.8 4.8 0 0 1 14.8 11.0 Z" fill="#FDE047"/>
+    <!-- Hands -->
+    <line x1="10.0" y1="11.0" x2="10.0" y2="6.8" stroke="#1E293B" stroke-width="0.85" stroke-linecap="round"/>
+    <line x1="10.0" y1="11.0" x2="13.4" y2="11.0" stroke="#EA580C" stroke-width="0.85" stroke-linecap="round"/>
+    <circle cx="10.0" cy="11.0" r="0.8" fill="#542282"/>
+    <!-- Label 3s -->
+    <text x="8.0" y="14.9" text-anchor="middle" fill="#542282" font-family="Titillium Web" font-weight="bold" font-size="3.4">3s</text>
+  </g>
+</svg>

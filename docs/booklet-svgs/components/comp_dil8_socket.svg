@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="29mm" viewBox="0 0 40 29">
+  <title>DIL-8 Sockel (Kerbe oben!)</title>
+  <g id="DIL8-Socket">
+    <rect x="9" y="2.8" width="22" height="21" rx="1.2" fill="#1E293B" stroke="#0F172A" stroke-width="0.7"/>
+    <rect x="15.5" y="5.8" width="9" height="15" rx="0.8" fill="#475569"/>
+    <circle cx="12" cy="5.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="12" cy="10.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="12" cy="15.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="12" cy="20.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="28" cy="5.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="28" cy="10.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="28" cy="15.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <circle cx="28" cy="20.8" r="1.45" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>
+    <path d="M 16.8 2.8 A 3.2 3.2 0 0 0 23.2 2.8 Z" fill="#FF6B00" stroke="#FFFFFF" stroke-width="0.5"/>
+    <text x="20" y="27.6" text-anchor="middle" fill="#D97706" font-family="Titillium Web" font-weight="bold" font-size="2.75">Kerbe oben!</text>
+  </g>
+</svg>

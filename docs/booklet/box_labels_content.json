@@ -1,0 +1,13 @@
+{
+  "config": {
+    "event_title": "GIRLS' DAY @ HTL KAINDORF",
+    "product_title": "Tiny Arc Buddy",
+    "student_role": "Chef-Ingenieurin",
+    "school_url": "www.htl-kaindorf.at",
+    "label_width_mm": 64.0,
+    "label_height_mm": 64.0,
+    "cols": 3,
+    "rows": 4,
+    "gap_mm": 2.0
+  }
+}

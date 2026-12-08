@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <g id="Background">
+    <rect x="0.8" y="0.8" width="18.4" height="18.4" rx="4.2" fill="#F5F0FA" stroke="#A78BFA" stroke-width="0.6"/>
+  </g>
+  <g id="Icon">
+    <!-- Soft circular portrait backdrop -->
+    <circle cx="10.0" cy="10.0" r="8.0" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.5"/>
+    <!-- Shoulder-length dark auburn hair back -->
+    <path d="M 5.0 9.6 C 4.8 5.2 7.2 3.8 10.0 3.8 C 12.8 3.8 15.2 5.2 15.0 9.6 L 15.2 13.6 C 14.0 14.2 6.0 14.2 4.8 13.6 Z" fill="#451A03"/>
+    <!-- Shoulders / HTL blazer -->
+    <path d="M 4.4 16.8 C 4.8 13.8 7.0 13.0 10.0 13.0 C 13.0 13.0 15.2 13.8 15.6 16.8 Z" fill="#0F766E"/>
+    <polygon points="8.6,13.1 10.0,15.4 11.4,13.1" fill="#F8FAFC"/>
+    <!-- Neck -->
+    <rect x="8.8" y="12.0" width="2.4" height="1.8" rx="0.8" fill="#F5C6A5"/>
+    <!-- Face -->
+    <circle cx="10.0" cy="9.2" r="3.9" fill="#FDE2CC" stroke="#C2784A" stroke-width="0.25"/>
+    <!-- Side-swept bangs -->
+    <path d="M 6.1 8.6 C 6.5 5.4 9.0 4.9 10.8 5.2 C 12.6 5.5 13.8 6.8 13.9 8.6 C 12.6 7.0 10.4 6.6 8.3 7.4 C 7.2 7.8 6.5 8.2 6.1 8.6 Z" fill="#451A03"/>
+    <!-- Rosy cheeks -->
+    <circle cx="7.7" cy="10.3" r="0.65" fill="#FB7185" opacity="0.42"/>
+    <circle cx="12.3" cy="10.3" r="0.65" fill="#FB7185" opacity="0.42"/>
+    <!-- Stylish round mentor glasses -->
+    <circle cx="8.4" cy="9.2" r="1.2" fill="#FFFFFF" fill-opacity="0.3" stroke="#542282" stroke-width="0.45"/>
+    <circle cx="11.6" cy="9.2" r="1.2" fill="#FFFFFF" fill-opacity="0.3" stroke="#542282" stroke-width="0.45"/>
+    <line x1="9.6" y1="9.2" x2="10.4" y2="9.2" stroke="#542282" stroke-width="0.45"/>
+    <!-- Friendly eyes inside glasses -->
+    <circle cx="8.4" cy="9.2" r="0.48" fill="#1E293B"/>
+    <circle cx="11.6" cy="9.2" r="0.48" fill="#1E293B"/>
+    <!-- Warm confident smile -->
+    <path d="M 8.4 10.8 Q 10.0 12.2 11.6 10.8" fill="none" stroke="#9A3412" stroke-width="0.6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -94,6 +94,13 @@ bool allowNegativeInput() {
   return activeCat == 2;
 }
 
+void waitFireRelease() {
+  delay(20);
+  while (readFire()) { delay(10); }
+  delay(20);
+  fireWasPressed = false;
+}
+
 void setup() {
   buddyInit();
 }
@@ -107,16 +114,26 @@ void loop() {
     appState = 1;
     needsRedraw = true;
     oledClear();
+    return;
   }
 
   // STATE 1: CREDITS
   if (appState == 1) {
     showCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, -1, "> PRESS FIRE <");
     waitForFire();
+    fireWasPressed = false;
+    leftWasPressed = false;
+    rightWasPressed = false;
     appState = 2;
     needsRedraw = true;
     oledClear();
+    return;
   }
+
+  // Sample all 3 buttons ONCE per loop (prevents missed edges!)
+  bool leftNow = readLeft();
+  bool rightNow = readRight();
+  bool fireNow = readFire();
 
   // STATE 2: CATEGORY MENU
   if (appState == 2) {
@@ -131,30 +148,27 @@ void loop() {
       needsRedraw = false;
     }
 
-    if (readLeft() && !leftWasPressed) {
+    if (leftNow && !leftWasPressed) {
       activeCat = (activeCat > 0) ? activeCat - 1 : 2;
       beep(1000, 18); needsRedraw = true;
     }
-    leftWasPressed = readLeft();
-
-    if (readRight() && !rightWasPressed) {
+    if (rightNow && !rightWasPressed) {
       activeCat = (activeCat < 2) ? activeCat + 1 : 0;
       beep(1000, 18); needsRedraw = true;
     }
-    rightWasPressed = readRight();
-
-    if (readFire() && !fireWasPressed) {
+    if (fireNow && !fireWasPressed) {
       beep(1500, 40);
       for (int i = 0; i < 14; i++) {
         if (pgm_read_byte(&toolCats[i]) == (uint8_t)activeCat) { activeTool = i; break; }
       }
-      appState = 3; needsRedraw = true; oledClear(); delay(180);
+      appState = 3; needsRedraw = true; oledClear();
+      waitFireRelease();
+      return;
     }
-    fireWasPressed = readFire();
   }
 
   // STATE 3: TOOL SELECT
-  if (appState == 3) {
+  else if (appState == 3) {
     if (needsRedraw) {
       drawString(8, 1, "SELECT TOOL:");
       const char* toolStr = (const char*)pgm_read_word(&toolStrings[activeTool]);
@@ -166,21 +180,17 @@ void loop() {
       needsRedraw = false;
     }
 
-    if (readLeft() && !leftWasPressed) {
+    if (leftNow && !leftWasPressed) {
       do { activeTool = (activeTool > 0) ? activeTool - 1 : 13; }
       while (pgm_read_byte(&toolCats[activeTool]) != (uint8_t)activeCat);
       beep(1000, 18); needsRedraw = true;
     }
-    leftWasPressed = readLeft();
-
-    if (readRight() && !rightWasPressed) {
+    if (rightNow && !rightWasPressed) {
       do { activeTool = (activeTool < 13) ? activeTool + 1 : 0; }
       while (pgm_read_byte(&toolCats[activeTool]) != (uint8_t)activeCat);
       beep(1000, 18); needsRedraw = true;
     }
-    rightWasPressed = readRight();
-
-    if (readFire() && !fireWasPressed) {
+    if (fireNow && !fireWasPressed) {
       beep(2000, 40);
       activeUnitGroup = pgm_read_byte(&toolUnitGroup[activeTool]);
       for (uint8_t i = 0; i < 6; i++) inputVals[i] = 0;
@@ -190,13 +200,14 @@ void loop() {
       } else {
         selectedUnitIdx = 0; appState = 4;
       }
-      needsRedraw = true; oledClear(); delay(180);
+      needsRedraw = true; oledClear();
+      waitFireRelease();
+      return;
     }
-    fireWasPressed = readFire();
   }
 
   // STATE 4: UNIT SELECTION
-  if (appState == 4) {
+  else if (appState == 4) {
     if (needsRedraw) {
       drawString(10, 1, "SELECT UNIT:");
       const char* const* gArray = (const char* const*)pgm_read_word(&unitGroups[activeUnitGroup]);
@@ -212,28 +223,25 @@ void loop() {
     }
 
     uint8_t gSize = pgm_read_byte(&groupSizes[activeUnitGroup]);
-    if (readLeft() && !leftWasPressed) {
+    if (leftNow && !leftWasPressed) {
       selectedUnitIdx = (selectedUnitIdx > 0) ? selectedUnitIdx - 1 : gSize - 1;
       beep(1000, 18); needsRedraw = true;
     }
-    leftWasPressed = readLeft();
-
-    if (readRight() && !rightWasPressed) {
+    if (rightNow && !rightWasPressed) {
       selectedUnitIdx = (selectedUnitIdx < gSize - 1) ? selectedUnitIdx + 1 : 0;
       beep(1000, 18); needsRedraw = true;
     }
-    rightWasPressed = readRight();
-
-    if (readFire() && !fireWasPressed) {
+    if (fireNow && !fireWasPressed) {
       beep(2000, 40);
       inputStep = 0; currentInput = 0;
-      appState = 5; needsRedraw = true; oledClear(); delay(180);
+      appState = 5; needsRedraw = true; oledClear();
+      waitFireRelease();
+      return;
     }
-    fireWasPressed = readFire();
   }
 
   // STATE 5: NUMBER INPUT ENGINE
-  if (appState == 5) {
+  else if (appState == 5) {
     if (needsRedraw) {
       if (activeTool == 10) {
         drawString(8, 0, "2X2 LINEAR SYS:");
@@ -285,7 +293,7 @@ void loop() {
     int minVal = allowNegativeInput() ? -250 : 0;
     const int maxVal = 250;
 
-    if (readLeft()) {
+    if (leftNow) {
       if (!leftWasPressed) {
         if (currentInput > minVal) currentInput--;
         lastMoveTime = currentMillis; beep(800, 5); needsRedraw = true;
@@ -295,9 +303,8 @@ void loop() {
         delay(40); beep(800, 5); needsRedraw = true;
       }
     }
-    leftWasPressed = readLeft();
 
-    if (readRight()) {
+    if (rightNow) {
       if (!rightWasPressed) {
         if (currentInput < maxVal) currentInput++;
         lastMoveTime = currentMillis; beep(1200, 5); needsRedraw = true;
@@ -307,26 +314,25 @@ void loop() {
         delay(40); beep(1200, 5); needsRedraw = true;
       }
     }
-    rightWasPressed = readRight();
 
-    if (readFire() && !fireWasPressed) {
+    if (fireNow && !fireWasPressed) {
       beep(2000, 40);
       inputVals[inputStep] = currentInput;
       inputStep++;
       currentInput = 0;
       needsRedraw = true;
-      delay(180);
 
       if (inputStep >= pgm_read_byte(&toolInputCounts[activeTool])) {
         appState = 6;
         oledClear();
       }
+      waitFireRelease();
+      return;
     }
-    fireWasPressed = readFire();
   }
 
   // STATE 6: RESULT
-  if (appState == 6) {
+  else if (appState == 6) {
     if (needsRedraw) {
       drawStringCentered(0, "--- RESULT ---");
       long res1 = 0, res2 = 0;
@@ -406,12 +412,18 @@ void loop() {
       needsRedraw = false;
     }
 
-    if (readFire()) {
+    if (fireNow && !fireWasPressed) {
       beep(1000, 40);
       appState = 2;
       needsRedraw = true;
       oledClear();
-      while (readFire()) { delay(10); }
+      waitFireRelease();
+      return;
     }
   }
+
+  leftWasPressed = leftNow;
+  rightWasPressed = rightNow;
+  fireWasPressed = fireNow;
+  delay(15);
 }

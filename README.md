@@ -1,6 +1,8 @@
 # Tiny Arc Buddy: Embedded STEM Education Platform
 
-![Tiny Arc Buddy](images/TinyArcBuddy.png)
+<p align="center">
+  <img src="images/TinyArcBuddy_Rev11.svg" alt="Tiny Arc Buddy Rev. 1.1" width="380" />
+</p>
 
 An open-source, ATtiny85-based handheld console designed as a dual-purpose platform: a low-level embedded engineering reference and a hands-on STEM educational tool. It is based on the ATtiny85 Tiny Arcade Console by lonesoulsurfer (https://www.instructables.com/Tiny-Arcade-Game-Attiny85).
 
@@ -21,9 +23,9 @@ The Tiny Arc Buddy provides a frictionless, high-impact introduction to STEM wit
 
 ## ⚡ Hardware Architecture (Rev. 1.1)
 
-| **Front Board Layout** | **Schematic Diagram** |
+| **Board Layout (Rev. 1.1 · Front & Back)** | **Circuit Schematic (Rev. 1.1)** |
 | :---: | :---: |
-| ![Board Layout](images/Board.png) | ![Circuit Schematic](images/Schematics.png) |
+| ![Board Layout Rev. 1.1](images/Board_Rev11.svg) | ![Circuit Schematic Rev. 1.1](images/Schematic_Rev11.svg) |
 
 Designed around strict BOM constraints, beginner-friendly through-hole technology (THT), and coin-cell operation (53.6 × 49.5 mm PCB):
 
@@ -35,7 +37,7 @@ Designed around strict BOM constraints, beginner-friendly through-hole technolog
   * `BTN_RIGHT` (`PB2`) – Active-HIGH tactile button with external 10 kΩ pull-down (`R2`).
   * `BTN_FIRE` (`PB5` / `ADC0`) – Active-LOW analog divider (`R4` 10 kΩ pull-up / `R5` 68 kΩ to GND) to share the RESET pin safely.
 * **Audio:** Passive Buzzer (`SP1`) driven by `PB1` (`MISO`) via a **1-position THT DIP switch (`S1`)** for ISP isolation and hardware mute.
-* **Programming:** 6-pin ICSP header (`JP1`) for USBasp.
+* **Programming:** 6-pin ICSP pads (`JP1`, left unpopulated – contacted temporarily with a plug-in 2×3 header on the USBasp cable during flashing).
 * **Power:** 3V CR2032 coin cell with an SS12F23 (`S4`) slider switch and 2 mA power LED (`LED1`).
 
 > ⚠️ **Programming Note (Rev. 1.1):** Set the 1-position DIP switch **`S1` to `OFF`** (and switch power `S4` to `OFF` / remove the CR2032) before flashing via USBasp. Switch `S1` back to `ON` afterwards to enable sound.
@@ -56,12 +58,11 @@ Designed around strict BOM constraints, beginner-friendly through-hole technolog
 | **3** | Tactile Push Buttons | 6×6 mm THT Push Buttons (`LEFT`, `RIGHT`, `JUMP`/`FIRE`) |
 | **1** | Slider Switch | SS12F23 / EG1213 Power Switch (`S4`) |
 | **1** | 1-Pos. DIP Switch (THT) | Epoxy-sealed, raised actuator, RM 7.62 mm (`S1`, Sound/ISP Mute) |
-| **1** | 2×3 Pin Header (2.54 mm) | 6-pin ICSP Programming Header (`JP1`) |
 | **1** | LED 3 mm (2 mA) | Power Indicator (`LED1`) |
 | **1** | CR2032 Battery Holder | **Mount on BOTTOM side of PCB!** (`U$2`) |
 | **1** | CR2032 3V Battery | Coin Cell Power Source |
 | **1** | Passive Buzzer (12 mm) | AL60P footprint (`SP1`) |
-| **Tool** | USBasp Programmer | Used with 6-pin ICSP cable for flashing ATtiny85 |
+| **Tool** | USBasp Programmer + 2×3 Pin Header | Plug-in contact on unpopulated `JP1` pads during flashing |
 
 ---
 
@@ -108,6 +109,18 @@ Standard SSD1306 libraries require a 1 KB framebuffer, exceeding the ATtiny85's 
 
 ---
 
+## 📚 Workshop Materials & Print Assets (HTL Kaindorf · Rev. 1.1)
+
+All print-ready workshop materials use a consistent HTL Kaindorf Corporate Design (`Titillium Web` + `Consolas`, CMYK) and are generated reproducibly from editable JSON content files and Adobe InDesign ExtendScripts:
+
+* **Student Booklet (16-page A5 Portrait, 3 mm bleed):** [`docs/booklet/TinyArcBuddy_Booklet_A5.pdf`](docs/booklet/TinyArcBuddy_Booklet_A5.pdf) ([source JSON](docs/booklet/booklet_content.json) · [InDesign script](scripts/build_booklet.jsx))
+* **Tutor Guide (1-page A4 Portrait, USBasp 5V Jumper & ICSP Pinout):** [`docs/booklet/TinyArcBuddy_TutorGuide_A4.pdf`](docs/booklet/TinyArcBuddy_TutorGuide_A4.pdf) ([source JSON](docs/booklet/tutor_guide_content.json) · [InDesign script](scripts/build_tutor_guide.jsx))
+* **Take-Home Box Lid Labels (12× 64×64 mm on A4 for 7.5×7.5×3 cm boxes):** [`docs/booklet/TinyArcBuddy_BoxLabels_A4.pdf`](docs/booklet/TinyArcBuddy_BoxLabels_A4.pdf) ([source JSON](docs/booklet/box_labels_content.json) · [InDesign script](scripts/build_box_labels.jsx))
+* **1:1 Lasercut Foam Inlays (72×72 mm EVA/PE foam, 12-up sheet):** [`docs/booklet-svgs/inlay_72x72_lasercut_12up.svg`](docs/booklet-svgs/inlay_72x72_lasercut_12up.svg) ([single proof](docs/booklet-svgs/inlay_72x72_single.svg) · [generator](scripts/export_box_inlay_svg.py))
+* **Legacy Rev. 1.0 Docs:** Archived in [`docs/legacy/`](docs/legacy/)
+
+---
+
 ## 🗂️ Repository Structure
 
 ```text
@@ -115,11 +128,16 @@ Standard SSD1306 libraries require a 1 KB framebuffer, exceeding the ATtiny85's 
 ├── board-package/              # Arduino ATtiny85 core, boards.txt, platform.txt, programmers.txt
 ├── software/
 │   └── TinyArcBuddy/           # Unified Arduino Library (src/ + all 8 examples/)
-├── hardware/                   # Eagle .sch/.brd & Gerber manufacturing files
-├── docs/                       # DevelopersGuide, TutorGuide, AssortmentBox
+├── hardware/                   # Eagle .sch/.brd & Gerber manufacturing zip (Rev. 1.1)
+├── docs/
+│   ├── booklet/                # Print-ready PDFs, .indd files & editable JSON configs (Booklet, Tutor Guide, Box Labels)
+│   ├── booklet-svgs/           # 1:1 Eagle PCB SVGs, soldering/prep guides, icons & lasercut foam inlays
+│   └── legacy/                 # Archived Rev. 1.0 Word/PDF documents
 ├── images/                     # Board renders, schematics, logos, photos
 ├── scripts/
-│   └── build_package.py        # Builds All-in-One .zip & package_tinyarcbuddy_index.json
+│   ├── build_package.py        # Builds All-in-One .zip & package_tinyarcbuddy_index.json
+│   ├── export_*.py             # Vector SVG & lasercut inlay generators
+│   └── build_*.jsx             # Adobe InDesign generators (A5 Booklet, A4 Tutor Guide, A4 Box Labels)
 ├── .github/workflows/          # CI firmware build checks & automated tag releases
 ├── package_tinyarcbuddy_index.json
 └── README.md
@@ -129,7 +147,7 @@ Standard SSD1306 libraries require a 1 KB framebuffer, exceeding the ATtiny85's 
 
 ## 📜 Copyright & Licensing
 
-The **Tiny Arc Buddy** is an open educational project developed by Andreas Kucher:
+The **Tiny Arc Buddy** is an open educational project developed by **Andreas Kucher** with AI assistance by **Google Gemini (Antigravity)**:
 
 * **Software:** [MIT License](LICENSE) (*Copyright (c) 2026 Andreas Kucher*)
 * **Hardware:** CERN Open Hardware Licence Version 2 – Permissive (**CERN-OHL-P**)
