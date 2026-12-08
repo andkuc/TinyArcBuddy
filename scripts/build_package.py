@@ -18,15 +18,22 @@ LIBRARY_DIR = REPO_ROOT / "software" / "TinyArcBuddy"
 DIST_DIR = REPO_ROOT / "dist"
 
 
+IGNORED_NAMES = {".DS_Store", "Thumbs.db", "__pycache__"}
+IGNORED_SUFFIXES = (".pyc", ".pyo", ".bak", ".tmp")
+
+
 def add_dir_to_zip(zf: zipfile.ZipFile, src_dir: pathlib.Path, arc_prefix: str, version: str):
     for root, dirs, files in os.walk(src_dir):
-        dirs.sort()
-        files.sort()
+        dirs[:] = sorted(d for d in dirs if d not in IGNORED_NAMES and not d.startswith("."))
+        files = sorted(
+            f for f in files
+            if f not in IGNORED_NAMES and not f.endswith(IGNORED_SUFFIXES)
+        )
         for fname in files:
             fpath = pathlib.Path(root) / fname
             rel = fpath.relative_to(src_dir).as_posix()
             arcname = f"{arc_prefix}/{rel}"
-            if rel == "platform.txt":
+            if rel in ("platform.txt", "library.properties"):
                 text = fpath.read_text(encoding="utf-8")
                 text = re.sub(r"^version=.*$", f"version={version}", text, flags=re.MULTILINE)
                 zf.writestr(arcname, text.encode("utf-8"))

@@ -85,11 +85,11 @@ int laserTick = 0;
 int alienTick = 0;
 int bombTick = 0;
 uint8_t marchIndex = 0;
-const int marchNotes[4] = { 200, 150, 100, 60 };
+const int marchNotes[4] PROGMEM = { 200, 150, 100, 60 };
 
 void drawUI() {
   drawInt(2, 0, score, 2);
-  drawString(94, 0, "L:");
+  drawStringPGM(94, 0, PSTR("L:"));
   drawInt(108, 0, lives, 1);
 }
 
@@ -145,7 +145,7 @@ void loop() {
     drawSprite(16, 3, alienA_frame1, 8, 0);
     drawSprite(104, 3, alienA_frame2, 8, 0);
     drawLargeSprite(48, 2, tabLogo32x32, 32, 4);
-    drawStringCentered(7, "SPACE INVADERS");
+    drawBarPGM(7, PSTR("SPACE INVADERS"), false);
     delay(2500);
     gameState = 1;
   }
@@ -288,7 +288,7 @@ void loop() {
         }
       }
 
-      beep(marchNotes[marchIndex], 12);
+      beep((int)pgm_read_word(&marchNotes[marchIndex]), 12);
       marchIndex = (marchIndex + 1) & 0x03;
 
       int currentBombChance = BOMB_CHANCE + (level * LEVEL_BOMB_BOOST);
@@ -310,7 +310,7 @@ void loop() {
         level++;
         playMelody(levelUpMelody, levelUpTempo, 4);
         oledClear();
-        drawString(36, 3, "LEVEL ");
+        drawStringPGM(36, 3, PSTR("LEVEL "));
         drawInt(72, 3, level);
         delay(1200);
         resetLevel();
@@ -390,16 +390,7 @@ void loop() {
       highScore = score;
       saveHighScore(APP_ID_SPACEINVADERS, highScore);
     }
-
-    oledClear();
-    drawStringCentered(2, "GAME OVER");
-    drawString(30, 4, "SCORE:");
-    drawInt(72, 4, score);
-
-    playMelody(gameOverMelody, gameOverTempo, 4);
-    delay(600);
-    drawStringCentered(6, "> PRESS FIRE <");
-    waitForFire();
+    showGameOver(score, gameOverMelody, gameOverTempo, 4);
     gameState = 1;
   }
 }

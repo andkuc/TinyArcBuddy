@@ -55,10 +55,10 @@ bool leftLatch = false;
 bool rightLatch = false;
 int8_t pendingTurn = 0; // -1 = left, +1 = right
 
-void drawHUD() {
-  drawString(2, 0, "SCORE:");
+static void drawHUD() {
+  drawStringPGM(2, 0, PSTR("SCORE:"));
   drawInt(40, 0, score, 2);
-  drawString(86, 0, "HI:");
+  drawStringPGM(86, 0, PSTR("HI:"));
   drawInt(106, 0, highScore, 1);
 }
 
@@ -144,7 +144,7 @@ void setup() {
 
 void loop() {
   if (gameState == 0) {
-    showSplash("SNAKE", 2500);
+    showSplashPGM(PSTR("SNAKE"), 2500);
     gameState = 1;
   }
 
@@ -228,14 +228,7 @@ void loop() {
       highScore = score;
       saveHighScore(APP_ID_SNAKE, highScore);
     }
-    oledClear();
-    drawStringCentered(2, "GAME OVER");
-    drawString(30, 4, "SCORE:");
-    drawInt(72, 4, score);
-    playMelody(gameOverMelody, gameOverTempo, 4);
-    delay(600);
-    drawStringCentered(6, "> PRESS FIRE <");
-    waitForFire();
+    showGameOver(score, gameOverMelody, gameOverTempo, 4);
     gameState = 1;
   }
 }

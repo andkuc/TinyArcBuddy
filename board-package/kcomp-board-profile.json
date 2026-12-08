@@ -1,0 +1,86 @@
+{
+  "schema": "tinyarcbuddy-kcomp-bridge/1",
+  "boardId": "tinyarcbuddy",
+  "name": "Tiny Arc Buddy (ATtiny85, 8 MHz)",
+  "shortName": "Tiny Arc Buddy",
+  "badge": "TAB",
+  "mcu": "attiny85",
+  "hardwareRevision": "1.1",
+  "driverPackId": "tinyarcbuddy-avr-v1",
+  "compileServiceEntry": {
+    "label": "Tiny Arc Buddy (ATtiny85, 8 MHz)",
+    "mcu": "attiny85",
+    "core": "tinyarcbuddy:avr",
+    "fqbn": "tinyarcbuddy:avr:tinyarcbuddy",
+    "artifactFormat": "ihex",
+    "outputFilename": "tinyarcbuddy.hex",
+    "flashMax": 8192,
+    "ramMax": 512,
+    "timeoutMs": 30000,
+    "prewarmSketch": "#include <TinyArcBuddy.h>\nvoid setup() { buddyInit(); }\nvoid loop() {}\n"
+  },
+  "electrical": {
+    "logicVoltage": 3.0,
+    "powerSource": "CR2032 3V coin cell",
+    "sramBytes": 512,
+    "sramBaseOverheadBytes": 20,
+    "flashBytes": 8192,
+    "eepromBytes": 512,
+    "clockHz": 8000000
+  },
+  "fuses": {
+    "low": "0xE2",
+    "high": "0xDF",
+    "extended": "0xFF"
+  },
+  "flashProfile": {
+    "protocol": "usbasp-isp",
+    "acceptedFileExtensions": [".hex", ".ihex"],
+    "supportsVerify": true,
+    "ispIsolationDipSwitchId": 1
+  },
+  "dipSwitches": [
+    {
+      "id": 1,
+      "pin": "PB1",
+      "name": "S1 Buzzer / ISP Isolation",
+      "defaultOn": true,
+      "onboardId": "onboard_buzzer",
+      "note": "Set S1 OFF before ICSP flashing so the buzzer does not load MISO (PB1)."
+    }
+  ],
+  "onboardPeripherals": [
+    {
+      "id": "onboard_oled",
+      "driverId": "tab_oled",
+      "name": "0.96\" SSD1306 OLED (128x64, Bufferless)",
+      "pins": ["PB3 (SDA)", "PB4 (SCL)"],
+      "i2cAddr": "0x3C",
+      "sram": 0,
+      "hardwired": true
+    },
+    {
+      "id": "onboard_buttons",
+      "driverId": "tab_input",
+      "name": "3-Button Controls (LEFT, RIGHT, FIRE/ADC0)",
+      "pins": ["PB0 (LEFT, 10k pull-down)", "PB2 (RIGHT, 10k pull-down)", "PB5/ADC0 (FIRE, 10k/68k divider)"],
+      "sram": 18,
+      "hardwired": true
+    },
+    {
+      "id": "onboard_buzzer",
+      "driverId": "tab_audio",
+      "name": "Passive Piezo Buzzer",
+      "pins": ["PB1 (via DIP S1)"],
+      "dip": 1,
+      "sram": 1,
+      "hardwired": false
+    }
+  ],
+  "configurableZone1": [
+    { "macro": "OWNER_NAME",  "type": "string", "maxLength": 14, "default": "ANNA" },
+    { "macro": "BUILD_DATE",  "type": "string", "maxLength": 10, "default": "25.04.2026" },
+    { "macro": "EVENT_LINE1", "type": "string", "maxLength": 20, "default": "WORKSHOP" },
+    { "macro": "EVENT_LINE2", "type": "string", "maxLength": 20, "default": "TINY ARC BUDDY" }
+  ]
+}

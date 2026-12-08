@@ -72,11 +72,11 @@ bool checkCollision(int tryX, int tryY, int tryRot, int type) {
 }
 
 void renderUI() {
-  drawString(2, 1, "SCORE");
+  drawStringPGM(2, 1, PSTR("SCORE"));
   drawInt(2, 2, score, 2);
-  drawString(2, 5, "LEVEL");
+  drawStringPGM(2, 5, PSTR("LEVEL"));
   drawInt(2, 6, level, 1);
-  drawString(92, 1, "NEXT");
+  drawStringPGM(92, 1, PSTR("NEXT"));
 }
 
 void drawNextPiece() {
@@ -188,7 +188,7 @@ void loop() {
 
   // STATE 0: SPLASH
   if (gameState == 0) {
-    showSplash("TETRIS", 2500);
+    showSplashPGM(PSTR("TETRIS"), 2500);
     gameState = 1;
   }
 
@@ -284,16 +284,7 @@ void loop() {
       highScore = score;
       saveHighScore(APP_ID_TETRIS, highScore);
     }
-
-    oledClear();
-    drawStringCentered(2, "GAME OVER");
-    drawString(30, 4, "SCORE:");
-    drawInt(72, 4, score);
-
-    playMelody(gameOverMelody, gameOverTempo, 4);
-    delay(600);
-    drawStringCentered(6, "> PRESS FIRE <");
-    waitForFire();
+    showGameOver(score, gameOverMelody, gameOverTempo, 4);
     gameState = 1;
   }
 }

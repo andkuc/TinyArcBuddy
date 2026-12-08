@@ -62,16 +62,14 @@ jobs:
           arduino-cli core update-index --additional-urls "${INDEX_URL}"
           arduino-cli core install tinyarcbuddy:avr --additional-urls "${INDEX_URL}"
 
-          for d in software/TinyArcBuddy/examples/*/; do
-            echo "Verifying ${d}..."
-            arduino-cli compile --fqbn tinyarcbuddy:avr:tinyarcbuddy "${d}"
-          done
+          python3 scripts/verify_firmware.py --use-installed-data --warnings all --fail-on-warnings
 
-      - name: Generate release index JSON
+      - name: Generate release index JSON & k-comp Driver Pack v3
         run: |
           python3 scripts/build_package.py \
             --version "${VERSION}" \
             --index-out package_tinyarcbuddy_index.json
+          python3 scripts/build_driver_pack.py --ref "${TAG}"
 
       - name: Create GitHub Release with Board Package ZIP
         uses: softprops/action-gh-release@v2
@@ -80,6 +78,7 @@ jobs:
           name: Tiny Arc Buddy ${{ env.TAG }}
           files: |
             dist/tinyarcbuddy-*.zip
+            dist/packs/tinyarcbuddy-avr-v1/*.json
             package_tinyarcbuddy_index.json
           generate_release_notes: true
 

@@ -63,9 +63,9 @@ int oldDrawY = -1;
 unsigned long lastFrameTime = 0;
 
 void drawUI() {
-  drawString(8, 0, "SCORE:");
+  drawStringPGM(8, 0, PSTR("SCORE:"));
   drawInt(48, 0, score, 2);
-  drawString(94, 0, "L:");
+  drawStringPGM(94, 0, PSTR("L:"));
   drawInt(108, 0, lives, 1);
 }
 
@@ -140,7 +140,7 @@ void loop() {
 
   // STATE 0: SPLASH
   if (gameState == 0) {
-    showSplash("BRICK BREAKER", 2500);
+    showSplashPGM(PSTR("BRICK BREAKER"), 2500);
     gameState = 1;
   }
 
@@ -158,9 +158,9 @@ void loop() {
   // STATE 2: LEVEL START
   if (gameState == 2) {
     loadLevel(level);
-    drawStringCentered(5, "READY?");
+    drawBarPGM(5, PSTR("READY?"), false);
     delay(900);
-    drawStringCentered(5, "      ");
+    oledClearPage(5);
     lastFrameTime = millis();
     gameState = 3;
   }
@@ -367,16 +367,7 @@ void loop() {
       highScore = score;
       saveHighScore(APP_ID_BRICKBREAKER, highScore);
     }
-
-    oledClear();
-    drawStringCentered(2, "GAME OVER");
-    drawString(30, 4, "SCORE:");
-    drawInt(72, 4, score);
-
-    playMelody(gameOverMelody, gameOverTempo, 4);
-    delay(600);
-    drawStringCentered(6, "> PRESS FIRE <");
-    waitForFire();
+    showGameOver(score, gameOverMelody, gameOverTempo, 4);
     gameState = 1;
   }
 }
