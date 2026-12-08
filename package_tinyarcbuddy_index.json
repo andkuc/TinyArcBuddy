@@ -12,12 +12,12 @@
         {
           "name": "Tiny Arc Buddy Boards",
           "architecture": "avr",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "category": "Contributed",
-          "url": "https://github.com/andkuc/TinyArcBuddy/releases/download/v1.0.0/tinyarcbuddy-1.0.0.zip",
-          "archiveFileName": "tinyarcbuddy-1.0.0.zip",
-          "checksum": "SHA-256:5178c25015b2d851299775ddee6dd5b9d5ef2e0945d406b222afa8e1880615b0",
-          "size": "40612",
+          "url": "https://github.com/andkuc/TinyArcBuddy/releases/download/v1.0.1/tinyarcbuddy-1.0.1.zip",
+          "archiveFileName": "tinyarcbuddy-1.0.1.zip",
+          "checksum": "SHA-256:da2b038e52215a9b22f9fa09f2c8e597a925b4a01afe9fefb0e069d396b8c213",
+          "size": "57034",
           "boards": [
             {
               "name": "Tiny Arc Buddy (ATtiny85, 8 MHz)"
