@@ -36,7 +36,7 @@ def build_pack_core(source_ref: str) -> dict:
         "schema": "kcomp-driver-pack/3",
         "packId": PACK_ID,
         "packVersion": PACK_VERSION,
-        "codeProfileId": "kcomp-avr",
+        "codeProfileId": "board-driver-cpp",
         "language": "cpp",
         "ecosystem": "tinyarcbuddy-avr",
         "license": "MIT",
@@ -406,6 +406,14 @@ def build_pack_core(source_ref: str) -> dict:
                         },
                     ],
                 },
+                "codeTemplates": {
+                    "default": {
+                        "includes": ["#include <TinyArcBuddy.h>"],
+                        "globals": ["int highScore = 0;"],
+                        "setup": ["highScore = loadHighScore(APP_ID_SNAKE);"],
+                        "loop": [],
+                    }
+                },
             },
         ],
     }
@@ -721,6 +729,42 @@ def validate_against_headers_and_policy(core: dict, l10n_map: dict[str, dict]) -
     m = FORBIDDEN_RE.search(raw_core)
     if m:
         errors.append(f"pack-core: forbidden policy term '{m.group(0)}' found")
+
+    # 3. Validate configurator/ standalone board bundle if present
+    cfg_dir = REPO_ROOT / "configurator"
+    if cfg_dir.is_dir():
+        svg_unsafe = re.compile(r"<\s*(?:script|iframe|object|embed|foreignobject|filter)\b|javascript\s*:|\bon[a-z]+\s*=", re.IGNORECASE)
+        board_json_path = cfg_dir / "board.json"
+        board_svg_path = cfg_dir / "board.svg"
+        if not board_json_path.is_file():
+            errors.append("configurator/board.json: missing")
+        else:
+            raw_board = board_json_path.read_text(encoding="utf-8")
+            board = json.loads(raw_board)
+            if board.get("schema") != "kcomp-board/1":
+                errors.append(f"configurator/board.json: expected schema kcomp-board/1, got {board.get('schema')}")
+            m = FORBIDDEN_RE.search(raw_board)
+            if m:
+                errors.append(f"configurator/board.json: forbidden policy term '{m.group(0)}' found")
+        if not board_svg_path.is_file():
+            errors.append("configurator/board.svg: missing")
+        else:
+            raw_svg = board_svg_path.read_text(encoding="utf-8")
+            if 'id="kcomp-board-root"' not in raw_svg:
+                errors.append("configurator/board.svg: missing #kcomp-board-root group")
+            if svg_unsafe.search(raw_svg):
+                errors.append("configurator/board.svg: contains unsafe SVG/XSS or <filter> element")
+            m = FORBIDDEN_RE.search(raw_svg)
+            if m:
+                errors.append(f"configurator/board.svg: forbidden policy term '{m.group(0)}' found")
+        for extra in ("presets.json", "l10n.de.json", "l10n.sq.json"):
+            ep = cfg_dir / extra
+            if ep.is_file():
+                txt = ep.read_text(encoding="utf-8")
+                json.loads(txt)
+                m = FORBIDDEN_RE.search(txt)
+                if m:
+                    errors.append(f"configurator/{extra}: forbidden policy term '{m.group(0)}' found")
 
     return errors
 
