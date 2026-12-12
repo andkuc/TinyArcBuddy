@@ -210,9 +210,12 @@ def build_icsp_pinout_svg() -> str:
         pcb_layers.append(board.render_component(ename, opacity=0.95, bottom=False, with_chip=(ename == "IC1")))
     pcb_layers.append('    </g>')
 
-    s4x, s4y = bpt(35.6, 44.0)
-    s1x, s1y = bpt(10.8, 11.5)
-    jpx, jpy = bpt(7.94, 33.34)
+    s4_el = board.elements["S4"]
+    s1_el = board.elements["S1"]
+    jp_ex, jp_ey = board.pad_center("JP1")
+    s4x, s4y = bpt(s4_el["x"], s4_el["y"] + 1.4)
+    s1x, s1y = bpt(s1_el["x"], s1_el["y"])
+    jpx, jpy = bpt(jp_ex, jp_ey)
 
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',

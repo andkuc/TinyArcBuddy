@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <title>Mini: CR2032 Knopfzelle</title>
+  <g id="Mini-CR2032-Battery">
+    <circle cx="10.0" cy="10.0" r="8.8" fill="#CBD5E1" stroke="#334155" stroke-width="0.8"/>
+    <circle cx="10.0" cy="10.0" r="7.2" fill="#F1F5F9" stroke="#64748B" stroke-width="0.45"/>
+    <path d="M 5.4 6.2 A 6.2 6.2 0 0 1 11.2 4.0" fill="none" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="round"/>
+  </g>
+</svg>

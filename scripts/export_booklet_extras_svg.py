@@ -443,24 +443,15 @@ def build_anatomy_board_svg() -> str:
         parts.append(board.render_component(ename, opacity=1.0, bottom=False, with_chip=(ename == "IC1")))
     parts.append('  </g>')
 
-    # 6 clear outside anatomy callouts (3 left, 3 right)
+    # Use clean 6 non-overlapping callouts (3 left, 3 right), dynamically derived from Eagle .brd
+    el = board.elements
     callouts = [
-        ( 8.6, 43.2, "left",  "LED (Power-Licht)",  "#16A34A",  6.5),
-        ( 7.9, 21.3, "left",  "Gehirn: ATtiny85",   "#542282", 28.0),
-        ( 7.9,  6.0, "left",  "Taster (Eingabe)",   "#D97706", 51.0),
-        (35.6, 44.0, "right", "Ein/Aus-Schalter",   "#16A34A",  6.5),
-        (46.0, 34.0, "right", "Stimme: Buzzer",     "#7C3AED", 22.0),
-        (26.4, 24.5, "right", "Gesicht: OLED",      "#1D4ED8", 38.0),
-        (11.0, 13.3, "left",  "Stumm-Schalter S1",  "#DC2626", 40.0),
-    ]
-    # Use clean 6 non-overlapping callouts (3 left, 3 right)
-    callouts = [
-        ( 8.6, 43.2, "left",  "Power-LED",          "#16A34A", 11.0),
-        ( 7.9, 21.3, "left",  "Gehirn: ATtiny85",   "#542282", 31.0),
-        ( 7.9,  6.0, "left",  "3x Taster (Eingabe)","#D97706", 53.0),
-        (35.6, 43.5, "right", "Ein/Aus-Schalter",   "#0F766E", 11.0),
-        (46.0, 34.0, "right", "Stimme: Buzzer",     "#7C3AED", 27.0),
-        (34.0, 21.5, "right", "Gesicht: OLED",      "#1D4ED8", 45.0),
+        (el["LED1"]["x"],        el["LED1"]["y"],        "left",  "Power-LED",          "#16A34A", 10.0),
+        (el["IC1"]["x"],         el["IC1"]["y"],         "left",  "Gehirn: ATtiny85",   "#542282", 29.5),
+        (el["LEFT"]["x"],        el["LEFT"]["y"],        "left",  "3x Taster (Eingabe)","#D97706", 51.0),
+        (el["S4"]["x"],          el["S4"]["y"] + 1.2,    "right", "Ein/Aus-Schalter",   "#0F766E", 10.0),
+        (el["SP1"]["x"],         el["SP1"]["y"],         "right", "Stimme: Buzzer",     "#7C3AED", 25.0),
+        (el["U$1"]["x"] + 7.6,   el["U$1"]["y"] - 17.0,  "right", "Gesicht: OLED",      "#1D4ED8", 44.0),
     ]
 
     parts.append('  <g id="Anatomy-Callouts">')
@@ -548,7 +539,9 @@ def build_app_previews_svg() -> str:
         ("MINTTool",      "14 Mathe/Physik-Rechner","mint"),
         ("PeriodicTable", "Alle 118 Elemente!",     "ptable"),
     ]
-    cw, ch = 40.5, 36.5
+    # Symmetric card grid inside 128 x 78 mm viewBox:
+    # 0.5 + 3*40.2 + 2*3.2 = 127.5 (+0.25 stroke = 127.75 < 128.0 -> never clips right border!)
+    cw, ch = 40.2, 36.5
     gx, gy = 3.2, 3.5
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -560,7 +553,7 @@ def build_app_previews_svg() -> str:
         col_i = idx % 3
         row_i = idx // 3
         cx = 0.5 + col_i * (cw + gx)
-        cy = 0.5 + row_i * (ch + gy)
+        cy = 0.75 + row_i * (ch + gy)
         # Card frame
         parts.append(f'    <rect x="{cx:.2f}" y="{cy:.2f}" width="{cw:.2f}" height="{ch:.2f}" rx="2.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.5"/>')
         # Mini OLED bezel
@@ -642,27 +635,32 @@ def build_flash_prep_diagram_svg() -> str:
         parts.append(board.render_component(ename, opacity=op, bottom=False, with_chip=(ename == "IC1")))
     parts.append('  </g>')
 
-    # 3 crisp highlight boxes on S4 (Power OFF), S1 (Sound OFF), JP1 (ICSP pads)
+    # 3 crisp highlight boxes on S4 (Power OFF), S1 (Sound OFF), JP1 (ICSP pads) - dynamic from Eagle .brd!
     parts.append('  <g id="Flash-Prep-Highlights">')
+    el = board.elements
+    jp_ex, jp_ey = board.pad_center("JP1")
+    s1_ex, s1_ey = el["S1"]["x"], el["S1"]["y"]
+    s4_ex, s4_ey = el["S4"]["x"], el["S4"]["y"]
+
     # JP1 ICSP highlight
-    jx, jy = board.to_svg(7.94, 33.34, False)
+    jx, jy = board.to_svg(jp_ex, jp_ey, False)
     parts.append(f'    <rect x="{jx-3.6:.2f}" y="{jy-4.9:.2f}" width="7.2" height="9.8" rx="1.4" fill="#FFC400" opacity="0.22"/>')
     parts.append(f'    <rect x="{jx-3.6:.2f}" y="{jy-4.9:.2f}" width="7.2" height="9.8" rx="1.4" fill="none" stroke="#FFC400" stroke-width="0.75"/>')
     # S1 highlight
-    s1x, s1y = board.to_svg(7.94, 13.34, False)
+    s1x, s1y = board.to_svg(s1_ex, s1_ey, False)
     parts.append(f'    <rect x="{s1x-5.9:.2f}" y="{s1y-3.0:.2f}" width="11.8" height="6.0" rx="1.4" fill="#EF4444" opacity="0.18"/>')
     parts.append(f'    <rect x="{s1x-5.9:.2f}" y="{s1y-3.0:.2f}" width="11.8" height="6.0" rx="1.4" fill="none" stroke="#EF4444" stroke-width="0.75"/>')
     # S4 highlight
-    s4x, s4y = board.to_svg(35.56, 42.23, False)
+    s4x, s4y = board.to_svg(s4_ex, s4_ey, False)
     parts.append(f'    <rect x="{s4x-6.8:.2f}" y="{s4y-6.2:.2f}" width="13.6" height="9.4" rx="1.5" fill="#EF4444" opacity="0.18"/>')
     parts.append(f'    <rect x="{s4x-6.8:.2f}" y="{s4y-6.2:.2f}" width="13.6" height="9.4" rx="1.5" fill="none" stroke="#EF4444" stroke-width="0.75"/>')
 
     # 3 Outside numbered callout pills
     bl, br = board.mx, board.mx + board.bw
     items = [
-        (35.56, 43.2, "right", "1. Power auf OFF!",      "#DC2626", 11.5),
-        ( 7.94, 13.3, "left",  "2. Sound auf OFF!",      "#DC2626", 44.0),
-        ( 7.94, 33.3, "left",  "3. USBasp hier anlegen", "#2563EB", 19.5),
+        (s4_ex, s4_ey + 1.0, "right", "1. Power auf OFF!",      "#DC2626", 11.5),
+        (s1_ex, s1_ey,       "left",  "2. Sound auf OFF!",      "#DC2626", 40.5),
+        (jp_ex, jp_ey,       "left",  "3. USBasp hier anlegen", "#2563EB", 20.0),
     ]
     for tx_e, ty_e, side, lbl, col, by in items:
         tx, ty = board.to_svg(tx_e, ty_e, False)

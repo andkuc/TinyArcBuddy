@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="26mm" height="10mm" viewBox="0 0 26 10">
+  <title>Mini: Widerstand</title>
+  <g id="Mini-Resistor">
+    <line x1="1.0" y1="5.0" x2="25.0" y2="5.0" stroke="#64748B" stroke-width="1.35" stroke-linecap="round"/>
+    <rect x="5.6" y="1.5" width="14.8" height="7.0" rx="2.4" fill="#7DD3FC" stroke="#0369A1" stroke-width="0.65"/>
+    <rect x="7.60" y="1.6" width="1.35" height="6.8" fill="#9A3412"/>
+    <rect x="9.80" y="1.6" width="1.35" height="6.8" fill="#09090B"/>
+    <rect x="12.00" y="1.6" width="1.35" height="6.8" fill="#09090B"/>
+    <rect x="14.20" y="1.6" width="1.35" height="6.8" fill="#EF4444"/>
+    <rect x="17.50" y="1.6" width="1.35" height="6.8" fill="#9A3412"/>
+    <rect x="7.0" y="2.2" width="12.0" height="0.9" rx="0.45" fill="#FFFFFF" opacity="0.28"/>
+  </g>
+</svg>

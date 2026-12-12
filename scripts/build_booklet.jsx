@@ -378,12 +378,38 @@ var REPO_ROOT_OVERRIDE = "";
         return ov;
     }
 
+    // Ensures true optical vertical centering inside single- and multi-line callout/header frames
+    function centerTextVertically(tf) {
+        tf.textFramePreferences.verticalJustification = VerticalJustification.CENTER_ALIGN;
+        tf.textFramePreferences.firstBaselineOffset = FirstBaseline.CAP_HEIGHT;
+        try {
+            var paras = tf.paragraphs;
+            for (var p = 0; p < paras.length; p++) {
+                paras[p].spaceBefore = 0;
+                paras[p].spaceAfter = 0;
+            }
+        } catch (eC) {}
+        return tf;
+    }
+
+    // Symmetrically aligned icon + text callout box (identical left/mid/right & top/bottom margins)
+    function addIconCalloutBox(page, bounds, fillCol, strokeCol, strokeW, cornerR, iconPath, iconSize, textStr, pStyle, padX, padY) {
+        var top = bounds[0], left = bounds[1], bot = bounds[2], right = bounds[3];
+        var boxH = bot - top;
+        addRect(page, bounds, fillCol, strokeCol, strokeW, cornerR);
+        var iconY = top + (boxH - iconSize) / 2.0;
+        placeSVG(page, iconPath, [iconY, left + padX, iconY + iconSize, left + padX + iconSize]);
+        var tf = addText(page, [top + padY, left + padX + iconSize + padX, bot - padY, right - padX], textStr, pStyle, 0, VerticalJustification.CENTER_ALIGN);
+        return centerTextVertically(tf);
+    }
+
     // Mathematically centers left icon against its companion intro text block!
     function addIconIntro(page, iconPath, topY, heightMm, textStr, pStyle) {
         var iconSz = 11.5;
         var iconY = topY + (heightMm - iconSz) / 2.0;
         placeSVG(page, iconPath, [iconY, L, iconY + iconSz, L + iconSz]);
-        return addText(page, [topY, L + iconSz + 3.0, topY + heightMm, R], textStr, pStyle, 0, VerticalJustification.CENTER_ALIGN);
+        var tf = addText(page, [topY, L + iconSz + 3.0, topY + heightMm, R], textStr, pStyle, 0, VerticalJustification.CENTER_ALIGN);
+        return centerTextVertically(tf);
     }
 
     // Professional descender-safe page header:
@@ -413,25 +439,27 @@ var REPO_ROOT_OVERRIDE = "";
     }
 
     // -------------------------------------------------------------------------
-    // PAGE 1: COVER (APPROVED DESIGN + TINY ARC BUDDY RETRO COMPUTER ON OLED!)
+    // PAGE 1: COVER (SHARED HEADER/GOLD-BAR HEIGHT WITH PAGE 16 BACK COVER!)
     // -------------------------------------------------------------------------
+    var COVER_HDR_BOT  = 28.0;
+    var COVER_GOLD_BOT = 30.2;
+
     var p1 = doc.pages[0];
     p1.appliedMaster = NothingEnum.NOTHING;
 
     addRect(p1, [-3, -3, 213, 151], C_PURPLE, C_NONE, 0, 0);
-    addRect(p1, [-3, -3, 28.0, 151], C_PAPER, C_NONE, 0, 0);
-    addRect(p1, [28.0, -3, 30.2, 151], C_GOLD, C_NONE, 0, 0);
+    addRect(p1, [-3, -3, COVER_HDR_BOT, 151], C_PAPER, C_NONE, 0, 0);
+    addRect(p1, [COVER_HDR_BOT, -3, COVER_GOLD_BOT, 151], C_GOLD, C_NONE, 0, 0);
 
-    placeSVG(p1, "htl-kaindorf/HTL_Kaindorf_Logo.svg", [4.5, 9.0, 24.5, 62.0]);
+    placeSVG(p1, "htl-kaindorf/HTL_Kaindorf_Logo.svg", [4.0, 9.0, 24.0, 62.0]);
 
-    addRect(p1, [9.5, 74.0, 19.5, 140.0], C_PURPLE, C_NONE, 0, 4.8);
-    var p1Badge = addText(p1, [9.5, 74.0, 19.5, 140.0], DATA.cover.badge, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    addRect(p1, [9.0, 74.0, 19.0, 140.0], C_PURPLE, C_NONE, 0, 4.8);
+    var p1Badge = addText(p1, [9.0, 74.0, 19.0, 140.0], DATA.cover.badge, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
     p1Badge.texts[0].fillColor = C_GOLD;
     p1Badge.texts[0].pointSize = 9.5;
     p1Badge.texts[0].leading = 9.5;
-    p1Badge.texts[0].spaceAfter = 0;
     p1Badge.texts[0].justification = Justification.CENTER_ALIGN;
-    p1Badge.textFramePreferences.firstBaselineOffset = FirstBaseline.CAP_HEIGHT;
+    centerTextVertically(p1Badge);
 
     addText(p1, [33.5, L, 47.0, R], CFG.booklet_title, PS_WHITE_H1, 0);
     addText(p1, [47.0, L, 54.5, R], CFG.booklet_subtitle, PS_WHITE_H2, 0);
@@ -472,15 +500,16 @@ var REPO_ROOT_OVERRIDE = "";
         if (c2 > 0) { t2.characters.itemByRange(0, c2).appliedFont = F_BOLD; t2.characters.itemByRange(0, c2).fillColor = C_PURPLE_DARK; }
     } catch (eT2) {}
 
-    // Card 2: Highlighted Red Safety Box with Octagonal STOPP Sign!
+    // Card 2: Highlighted Red Safety Box with Octagonal STOPP Sign (symmetrically aligned!)
     addRect(p2, [78.0, L, 145.0, R], C_RED_BG, C_RED, 0.75, 3.0);
-    placeSVG(p2, "icons/icon_stop_sign.svg", [80.2, 11.5, 89.8, 21.1]);
-    var safHdr = addText(p2, [80.2, 23.2, 89.8, 136.5], DATA.page2_welcome.safety_title, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    placeSVG(p2, "icons/icon_stop_sign.svg", [80.4, 11.5, 90.0, 21.1]);
+    var safHdr = addText(p2, [80.4, 23.4, 90.0, 136.5], DATA.page2_welcome.safety_title, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
     safHdr.texts[0].fillColor = C_RED;
-    var safInt = addText(p2, [90.6, 11.5, 99.6, 136.5], DATA.page2_welcome.safety_intro, PS_SMALL, 0);
+    centerTextVertically(safHdr);
+    var safInt = addText(p2, [91.0, 11.5, 99.8, 136.5], DATA.page2_welcome.safety_intro, PS_SMALL, 0);
     safInt.texts[0].pointSize = 8.6;
     safInt.texts[0].leading = 11.0;
-    placeSVG(p2, "safety_rules.svg", [100.4, 11.5, 142.8, 136.5]);
+    placeSVG(p2, "safety_rules.svg", [100.4, 11.5, 142.6, 136.5]);
 
     // Card 3: Workplace Tools (6 tools incl. light-blue soldering mat!)
     addRect(p2, [148.0, L, 198.0, R], C_AMBER_BG, C_GOLD, 0.55, 2.8);
@@ -589,7 +618,8 @@ var REPO_ROOT_OVERRIDE = "";
 
     addRect(p5, [144.0, L, 183.5, R], C_PURPLE_BG, C_PURPLE, 0.5, 2.8);
     placeSVG(p5, "icons/icon_checklist.svg", [147.0, 11.5, 158.0, 22.5]);
-    addText(p5, [147.0, 25.2, 158.0, 136.5], "Kurz-Checkliste vor jedem Lötschritt:", PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    var p5Hdr = addText(p5, [147.0, 25.2, 158.0, 136.5], "Kurz-Checkliste vor jedem Lötschritt:", PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    centerTextVertically(p5Hdr);
 
     var p5Str = DATA.page5_prep.checklist.join("\r");
     var p5Lst = addText(p5, [160.2, 11.5, 181.2, 137.2], p5Str, PS_SMALL, 0, VerticalJustification.CENTER_ALIGN);
@@ -609,7 +639,8 @@ var REPO_ROOT_OVERRIDE = "";
 
     addRect(p6, [135.5, L, 197.5, R], C_AMBER_BG, C_GOLD, 0.55, 2.8);
     placeSVG(p6, "icons/icon_stopwatch.svg", [138.2, 11.5, 149.2, 22.5]);
-    addText(p6, [138.2, 25.2, 149.2, 136.5], "Die 3-Sekunden-Regel für perfekte Lötstellen:", PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    var p6Hdr = addText(p6, [138.2, 25.2, 149.2, 136.5], "Die 3-Sekunden-Regel für perfekte Lötstellen:", PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+    centerTextVertically(p6Hdr);
 
     var p6Str = DATA.page6_soldering.rule3s.join("\r");
     var p6Lst = addText(p6, [151.2, 11.5, 186.2, 136.5], p6Str, PS_SMALL, 0);
@@ -637,81 +668,131 @@ var REPO_ROOT_OVERRIDE = "";
     }
 
     // -------------------------------------------------------------------------
-    // PAGES 7–11: ASSEMBLY STEPS 1–10 (EQUAL FULL-SIZE BOARD ON STEP 1 TOO!)
+    // PAGES 7–11: ASSEMBLY STEPS 1–10 (INLINE MINI ICONS IN HEADER + UNIFORM BOARDS!)
     // -------------------------------------------------------------------------
+    var STEP_MINI_ICONS = {
+        "1":  { svg: "components/mini_resistor.svg",       w: 13.0, h: 5.0 },
+        "2":  { svg: "components/mini_tactile_button.svg", w:  7.2, h: 7.2 },
+        "3":  { svg: "components/mini_dil8_socket.svg",    w:  6.7, h: 7.4 },
+        "4":  { svg: "components/mini_dip_switch.svg",     w: 11.6, h: 5.8 },
+        "5":  { svg: "components/mini_cr2032_holder.svg",  w:  7.0, h: 7.7 },
+        "6":  { svg: "components/mini_oled_096.svg",       w:  7.4, h: 7.4 },
+        "7":  { svg: "components/mini_led_3mm.svg",        w:  4.6, h: 7.9 },
+        "8":  { svg: "components/mini_slider_switch.svg",  w:  9.5, h: 6.6 },
+        "9":  { svg: "components/mini_buzzer.svg",         w:  7.2, h: 7.2 },
+        "10": { svg: "components/mini_cr2032_battery.svg", w:  7.2, h: 7.2 },
+        "11": { svg: "components/mini_attiny85.svg",       w:  7.4, h: 7.4 }
+    };
+
     function renderStepCard(page, step, topY) {
         var cardH = 84.5;
         var botY = topY + cardH;
         var innerL = 11.5;
         var innerR = 136.5;
+        var hdrH = 10.2;
+        var leftColR = 74.0;
+        var boardL = 75.5;
 
         addRect(page, [topY, L, botY, R], C_PAPER, C_BORDER, 0.5, 3.0);
 
-        // Header strip inside card
-        addRect(page, [topY, L, topY + 9.2, R], C_PURPLE_BG, C_NONE, 0, 2.5);
-        addRect(page, [topY + 1.4, innerL, topY + 7.8, 36.5], C_PURPLE, C_NONE, 0, 2.2);
-        var bTf = addText(page, [topY + 1.4, innerL, topY + 7.8, 36.5], "SCHRITT " + step.num, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+        // Header strip inside card (10.2 mm tall, clean frameless mini icon directly after title!)
+        addRect(page, [topY, L, topY + hdrH, R], C_PURPLE_BG, C_NONE, 0, 2.5);
+        addRect(page, [topY + 1.9, innerL, topY + 8.3, 36.5], C_PURPLE, C_NONE, 0, 2.2);
+        var bTf = addText(page, [topY + 1.9, innerL, topY + 8.3, 36.5], "SCHRITT " + step.num, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
         bTf.texts[0].fillColor = C_PAPER;
         bTf.texts[0].pointSize = 8.5;
         bTf.texts[0].leading = 8.5;
-        bTf.texts[0].spaceAfter = 0;
-        bTf.texts[0].spaceBefore = 0;
         bTf.texts[0].justification = Justification.CENTER_ALIGN;
-        bTf.textFramePreferences.firstBaselineOffset = FirstBaseline.CAP_HEIGHT;
+        centerTextVertically(bTf);
 
-        var tTf = addText(page, [topY + 1.4, 38.5, topY + 7.8, 129.0], step.title, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
-        tTf.texts[0].pointSize = 10.8;
-        tTf.texts[0].spaceAfter = 0;
-        tTf.textFramePreferences.firstBaselineOffset = FirstBaseline.CAP_HEIGHT;
+        var miniInfo = STEP_MINI_ICONS[String(step.num)];
+        var miniW = miniInfo ? miniInfo.w : 7.4;
+        var miniH = miniInfo ? miniInfo.h : 7.4;
+        var cbLeft = innerR - 5.2;
+        var titleMaxR = cbLeft - 2.4 - miniW - 3.0;
+        var tTf = addText(page, [topY + 1.9, 38.5, topY + 8.3, titleMaxR], step.title, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
+        tTf.texts[0].pointSize = 10.5;
+        tTf.texts[0].leading = 11.0;
+        centerTextVertically(tTf);
 
-        addRect(page, [topY + 2.0, innerR - 5.2, topY + 7.2, innerR], C_PAPER, C_PURPLE, 0.6, 0.9);
-
-        // LEFT COLUMN & RIGHT COLUMN
-        var pSub = addText(page, [topY + 10.1, innerL, topY + 14.3, 78.0], step.parts, PS_CAPTION, 0);
-        pSub.texts[0].justification = Justification.LEFT_ALIGN;
-        pSub.texts[0].fillColor = C_PURPLE;
-        pSub.texts[0].pointSize = 8.4;
-
-        if (step.num === 1) {
-            // STEP 1 RESTRUCTURED: All 3 resistors neatly in left column -> Right board is FULL EQUAL SIZE!
-            var s1Txt = addText(page, [topY + 14.3, innerL, topY + 31.3, 78.0], step.instruction, PS_SMALL, 0);
-            s1Txt.parentStory.texts[0].pointSize = 8.4;
-            s1Txt.parentStory.texts[0].leading = 10.6;
-
-            // Big crisp 3-resistor reference right in left column (66.5 x 15.0 mm!)
-            placeSVG(page, step.comp_svg, [topY + 31.5, innerL, topY + 46.5, 78.0]);
-
-            // Compact 2-line warning strip cleanly below resistors
-            addRect(page, [topY + 47.0, innerL, topY + 56.0, 78.0], C_RED_BG, C_RED, 0.45, 1.8);
-            placeSVG(page, "icons/icon_warning.svg", [topY + 47.9, innerL + 1.3, topY + 55.1, innerL + 8.5]);
-            addText(page, [topY + 47.4, innerL + 9.8, topY + 55.6, 76.8], step.warning, PS_WARN, 0, VerticalJustification.CENTER_ALIGN);
-
-            // FULL EQUAL-SIZE Board SVG on the right!
-            placeSVG(page, step.board_svg, [topY + 14.0, 79.5, topY + 56.0, innerR]);
-        } else {
-            var hasWarn = (step.warning && step.warning !== "");
-            var instrBot = hasWarn ? (topY + 40.3) : (topY + 55.6);
-            addText(page, [topY + 14.7, innerL, instrBot, 78.0], step.instruction, PS_SMALL, 0);
-
-            if (hasWarn) {
-                addRect(page, [topY + 40.9, innerL, topY + 56.0, 78.0], C_RED_BG, C_RED, 0.45, 1.8);
-                placeSVG(page, "icons/icon_warning.svg", [topY + 44.2, innerL + 1.5, topY + 52.8, innerL + 10.1]);
-                addText(page, [topY + 41.4, innerL + 11.2, topY + 55.4, 76.8], step.warning, PS_WARN, 0, VerticalJustification.CENTER_ALIGN);
+        // Place frameless, text-free mini component SVG directly right next to the title text!
+        if (miniInfo) {
+            var titleEnd = 0;
+            try {
+                tTf.recompose();
+                if (tTf.characters.length > 0) {
+                    var w1 = tTf.characters.lastItem().endHorizontalOffset - tTf.characters.firstItem().horizontalOffset;
+                    if (w1 > 5.0 && w1 < 90.0) {
+                        titleEnd = 38.5 + w1;
+                    }
+                }
+            } catch (eEnd1) {}
+            if (titleEnd <= 0) {
+                try {
+                    if (tTf.insertionPoints.length > 1) {
+                        var w2 = tTf.insertionPoints.lastItem().horizontalOffset - tTf.insertionPoints.firstItem().horizontalOffset;
+                        if (w2 > 5.0 && w2 < 90.0) {
+                            titleEnd = 38.5 + w2;
+                        }
+                    }
+                } catch (eEnd2) {}
             }
-
-            addRect(page, [topY + 10.0, innerR - 18.0, topY + 21.0, innerR], C_PAPER, C_BORDER, 0.3, 1.4);
-            placeSVG(page, step.comp_svg,  [topY + 10.6, innerR - 17.4, topY + 20.4, innerR - 0.6]);
-            placeSVG(page, step.board_svg, [topY + 18.0, 79.5, topY + 56.0, innerR]);
+            if (titleEnd <= 0) {
+                titleEnd = 38.5 + tpl(step.title).length * 1.85;
+            }
+            var iconX = titleEnd + 3.0;
+            var maxIconX = cbLeft - 2.4 - miniW;
+            if (iconX > maxIconX) { iconX = maxIconX; }
+            if (iconX < 48.0) { iconX = 48.0; }
+            var iconY = topY + (hdrH - miniH) / 2.0;
+            placeSVG(page, miniInfo.svg, [iconY, iconX, iconY + miniH, iconX + miniW]);
         }
 
-        // FULL-WIDTH BOTTOM "WOFÜR IST DAS?" DIDACTIC LEARNING BOX
-        var techTop = topY + 57.4;
-        var techBot = botY - 2.1;
-        addRect(page, [techTop, innerL, techBot, innerR], C_PURPLE_BG, C_PURPLE, 0.35, 2.0);
-        var bulbY = techTop + ((techBot - techTop) - 10.8) / 2.0;
-        placeSVG(page, "icons/icon_lightbulb.svg", [bulbY, innerL + 1.8, bulbY + 10.8, innerL + 12.6]);
-        var techTf = addText(page, [techTop + 1.1, innerL + 14.4, techBot - 1.0, innerR - 1.8],
-            "Wofür ist das?  " + step.tech_info, PS_TECH, 0, VerticalJustification.CENTER_ALIGN);
+        // Right-aligned completion checkbox (vertically centered inside header strip)
+        addRect(page, [topY + 2.5, cbLeft, topY + 7.7, innerR], C_PAPER, C_PURPLE, 0.6, 0.9);
+
+        // LEFT COLUMN (Parts + Instructions + Symmetrical Warning/STOPP Box)
+        var pSub = addText(page, [topY + 10.8, innerL, topY + 14.8, leftColR], step.parts, PS_CAPTION, 0);
+        pSub.texts[0].justification = Justification.LEFT_ALIGN;
+        pSub.texts[0].fillColor = C_PURPLE;
+        pSub.texts[0].pointSize = 8.3;
+
+        if (step.num === 1) {
+            // STEP 1: Readable 3-resistor color code card in left column + uniform-size board on right
+            var s1Txt = addText(page, [topY + 14.8, innerL, topY + 32.0, leftColR], step.instruction, PS_SMALL, 0);
+            s1Txt.parentStory.texts[0].pointSize = 8.2;
+            s1Txt.parentStory.texts[0].leading = 10.2;
+
+            placeSVG(page, step.comp_svg, [topY + 32.2, innerL, topY + 46.6, leftColR]);
+
+            var s1Warn = addIconCalloutBox(page, [topY + 47.2, innerL, topY + 56.4, leftColR],
+                C_RED_BG, C_RED, 0.45, 1.8, "icons/icon_warning.svg", 6.6, step.warning, PS_WARN, 1.5, 0.9);
+            s1Warn.parentStory.texts[0].pointSize = 7.9;
+            s1Warn.parentStory.texts[0].leading = 9.4;
+        } else {
+            var hasWarn = (step.warning && step.warning !== "");
+            var instrBot = hasWarn ? (topY + 41.0) : (topY + 56.2);
+            var instrTf = addText(page, [topY + 15.0, innerL, instrBot, leftColR], step.instruction, PS_SMALL, 0);
+            instrTf.parentStory.texts[0].pointSize = 8.7;
+            instrTf.parentStory.texts[0].leading = 11.1;
+
+            if (hasWarn) {
+                var wTf = addIconCalloutBox(page, [topY + 41.6, innerL, topY + 56.4, leftColR],
+                    C_RED_BG, C_RED, 0.45, 1.8, "icons/icon_warning.svg", 8.4, step.warning, PS_WARN, 1.6, 1.0);
+                wTf.parentStory.texts[0].pointSize = 7.9;
+                wTf.parentStory.texts[0].leading = 9.4;
+            }
+        }
+
+        // UNIFORM FULL-SIZE BOARD SVG ON THE RIGHT (all 11 steps are 81.0x60.4 mm -> exact same PCB size & X/Y!)
+        placeSVG(page, step.board_svg, [topY + 10.6, boardL, topY + 56.8, innerR]);
+
+        // FULL-WIDTH BOTTOM "WOFÜR IST DAS?" DIDACTIC LEARNING BOX (symmetrically aligned!)
+        var techTop = topY + 57.6;
+        var techBot = botY - 2.0;
+        var techTf = addIconCalloutBox(page, [techTop, innerL, techBot, innerR],
+            C_PURPLE_BG, C_PURPLE, 0.35, 2.0, "icons/icon_lightbulb.svg", 11.2,
+            "Wofür ist das?  " + step.tech_info, PS_TECH, 2.0, 1.5);
         try {
             techTf.characters.itemByRange(0, 13).appliedFont = F_BOLD;
             techTf.characters.itemByRange(0, 13).fillColor = C_PURPLE;
@@ -738,6 +819,7 @@ var REPO_ROOT_OVERRIDE = "";
     var chkHdr = addText(p12, [115.8, 25.6, 127.4, 136.5], DATA.page12_check.heading, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
     chkHdr.texts[0].fillColor = C_GREEN;
     chkHdr.texts[0].pointSize = 11.8;
+    centerTextVertically(chkHdr);
 
     var chkItems = DATA.page12_check.items;
     for (var ci = 0; ci < chkItems.length; ci++) {
@@ -796,9 +878,8 @@ var REPO_ROOT_OVERRIDE = "";
     addRect(p14, [141.0, L, 167.5, R], C_CODE_BG, C_PURPLE, 0.55, 2.5);
     addText(p14, [142.2, 11.5, 166.3, 136.5], DATA.page14_coding.code_snippet, PS_CODE, 0, VerticalJustification.CENTER_ALIGN, true);
 
-    addRect(p14, [171.0, L, 197.5, R], C_AMBER_BG, C_GOLD, 0.55, 2.5);
-    placeSVG(p14, "icons/icon_lightbulb.svg", [178.3, 11.5, 190.3, 23.5]);
-    addText(p14, [172.8, 26.0, 195.8, 136.5], DATA.page14_coding.tuning_tip, PS_SMALL, 0, VerticalJustification.CENTER_ALIGN);
+    addIconCalloutBox(p14, [171.0, L, 197.5, R], C_AMBER_BG, C_GOLD, 0.55, 2.5,
+        "icons/icon_lightbulb.svg", 12.0, DATA.page14_coding.tuning_tip, PS_SMALL, 3.0, 2.0);
 
     // -------------------------------------------------------------------------
     // PAGE 15: FESTIVE CELEBRATION + 4 COMPETENCY CARDS + "GOOD TO KNOW" GLOSSARY!
@@ -852,6 +933,7 @@ var REPO_ROOT_OVERRIDE = "";
     placeSVG(p15, "icons/icon_glossary.svg", [134.3, 11.0, 142.0, 18.7]);
     var glHdr = addText(p15, [133.8, 21.0, 142.5, 136.5], DATA.page15_mission.glossary_title, PS_H2, 0, VerticalJustification.CENTER_ALIGN);
     glHdr.texts[0].fillColor = C_PAPER;
+    centerTextVertically(glHdr);
 
     var gloss = DATA.page15_mission.glossary;
     var gW = 61.5;
@@ -877,9 +959,9 @@ var REPO_ROOT_OVERRIDE = "";
     p16.appliedMaster = NothingEnum.NOTHING;
 
     addRect(p16, [-3, -3, 213, 151], C_PURPLE, C_NONE, 0, 0);
-    addRect(p16, [-3, -3, 32.0, 151], C_PAPER, C_NONE, 0, 0);
-    addRect(p16, [32.0, -3, 34.2, 151], C_GOLD, C_NONE, 0, 0);
-    placeSVG(p16, "htl-kaindorf/HTL_Kaindorf_Logo.svg", [4.5, 41.0, 28.5, 107.0]);
+    addRect(p16, [-3, -3, COVER_HDR_BOT, 151], C_PAPER, C_NONE, 0, 0);
+    addRect(p16, [COVER_HDR_BOT, -3, COVER_GOLD_BOT, 151], C_GOLD, C_NONE, 0, 0);
+    placeSVG(p16, "htl-kaindorf/HTL_Kaindorf_Logo.svg", [4.0, 41.0, 24.0, 107.0]);
 
     // Bottom golden bleed footer bar with Open-Source GitHub link!
     addRect(p16, [199.5, -3, 213, 151], C_GOLD, C_NONE, 0, 0);
@@ -891,12 +973,12 @@ var REPO_ROOT_OVERRIDE = "";
     ghTf.texts[0].justification = Justification.CENTER_ALIGN;
     ghTf.textFramePreferences.firstBaselineOffset = FirstBaseline.CAP_HEIGHT;
 
-    var bcH1 = addText(p16, [39.0, 12, 52.0, 136], DATA.page16_back.congrats, PS_WHITE_H1, 0);
+    var bcH1 = addText(p16, [37.0, 12, 50.0, 136], DATA.page16_back.congrats, PS_WHITE_H1, 0);
     bcH1.texts[0].pointSize = 23.0;
     bcH1.texts[0].leading = 27.0;
 
-    addText(p16, [54.0, 14, 86.5, 134], DATA.page16_back.subtext, PS_WHITE_BD, 0);
-    var qrCap = addText(p16, [88.5, 12, 101.5, 136], DATA.page16_back.qr_caption, PS_WHITE_H2, 0, VerticalJustification.CENTER_ALIGN);
+    addText(p16, [52.0, 14, 85.0, 134], DATA.page16_back.subtext, PS_WHITE_BD, 0);
+    var qrCap = addText(p16, [87.5, 12, 100.5, 136], DATA.page16_back.qr_caption, PS_WHITE_H2, 0, VerticalJustification.CENTER_ALIGN);
     qrCap.texts[0].pointSize = 10.5;
     qrCap.texts[0].leading = 13.4;
 

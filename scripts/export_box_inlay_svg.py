@@ -95,7 +95,7 @@ def write_single_proof(g) -> str:
     <!-- Exact PCB footprint (blue dashed - do NOT cut!) -->
     <rect x="{g['px1'] + g['clearance']:.2f}" y="{g['py1'] + g['clearance']:.2f}" width="{g['pcb_w']:.2f}" height="{g['pcb_h']:.2f}" rx="4.0" ry="4.0"
           fill="none" stroke="#2563EB" stroke-width="0.18" stroke-dasharray="1.6,1.0"/>
-    <text x="{g['box_w']/2:.2f}" y="{g['box_h']/2 + 0.5:.2f}" text-anchor="middle" fill="#2563EB" font-family="Titillium Web" font-weight="bold" font-size="3.2">Tiny Arc Buddy PCB (54,3 × 50,2 mm)</text>
+    <text x="{g['box_w']/2:.2f}" y="{g['box_h']/2 + 0.5:.2f}" text-anchor="middle" fill="#2563EB" font-family="Titillium Web" font-weight="bold" font-size="3.2">Tiny Arc Buddy PCB ({f"{g['pcb_w']:.1f} × {g['pcb_h']:.1f} mm".replace(".", ",")})</text>
     <text x="{g['box_w']/2:.2f}" y="{g['box_h'] + 5.8:.2f}" text-anchor="middle" fill="#475569" font-family="Titillium Web" font-size="2.6">Rot (#FF0000, 0,1 mm) = Lasercut (EVA/PE-Schaumstoff 15–20 mm) · Außenmaß 72 × 72 mm</text>
   </g>
   <g id="Laser-Cut-Hairlines" transform="translate({ox:.2f},{oy:.2f})">

@@ -66,7 +66,7 @@ def build_board_layout_svg(board: pcb_exp.EagleBoard) -> str:
 <svg xmlns="http://www.w3.org/2000/svg" width="{tot_w:.1f}mm" height="{tot_h:.1f}mm" viewBox="0 0 {tot_w:.1f} {tot_h:.1f}">
   <title>Tiny Arc Buddy Rev. 1.1 - PCB Board Layout (Front &amp; Back)</title>
   <rect x="0.5" y="0.5" width="{tot_w-1:.1f}" height="{tot_h-1:.1f}" rx="4.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.6"/>
-  <text x="{tot_w/2:.1f}" y="6.8" text-anchor="middle" fill="#542282" font-family="{SANS}" font-weight="bold" font-size="4.0">Tiny Arc Buddy Rev. 1.1 · PCB Layout (53.6 × 49.5 mm)</text>
+  <text x="{tot_w/2:.1f}" y="6.8" text-anchor="middle" fill="#542282" font-family="{SANS}" font-weight="bold" font-size="4.0">Tiny Arc Buddy Rev. 1.1 · PCB Layout ({bw:.0f} × {bh:.0f} mm)</text>
   <text x="{fx + bw/2:.1f}" y="11.6" text-anchor="middle" fill="#334155" font-family="{SANS}" font-weight="bold" font-size="2.8">TOP / FRONT (Components, S1 DIP, JP1 ICSP)</text>
   <text x="{bx + bw/2:.1f}" y="11.6" text-anchor="middle" fill="#334155" font-family="{SANS}" font-weight="bold" font-size="2.8">BOTTOM / BACK (CR2032 Battery Holder)</text>
   <g transform="translate({fx:.2f},{pad_top:.2f})">

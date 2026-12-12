@@ -15,10 +15,10 @@
   },
   "role_banner": {
     "title": "Deine Rolle als {{tutor_role}} (Senior Advisor):",
-    "text": "Die {{student_role}} führt Werkzeuge, Lötkolben und Maus selbst – du begleitest Schritt für Schritt, prüfst die kritischen Checkpoints, gibst Sicherheit bei Fragen und hältst beim Flashen den `USBasp`-Stecker gerade an die Platine."
+    "text": "Die {{student_role}} führt Werkzeuge, Lötkolben und Maus selbst – du begleitest sie dabei, prüfst die kritischen Checkpoints, gibst Sicherheit bei Fragen und programmierst mit ihr gemeinsam den Tiny Arc Buddy."
   },
   "setup_section": {
-    "heading": "1. Einmaliges Laptop-Setup (vor dem Workshop)",
+    "heading": "1. Einmaliges Setup (vor dem Workshop)",
     "steps": [
       {
         "num": "Schritt 1 · USBasp-Treiber (Windows):",
@@ -37,14 +37,14 @@
         "num": "Schritt 2b · Boards Manager:",
         "bullets": [
           "`Tools > Board > Boards Manager` > `Tiny Arc Buddy` installieren",
-          "Enthält Core, Library und alle 8 Apps – sofort einsatzbereit"
+          "Enthält Core, Library und alle Apps sofort einsatzbereit"
         ]
       },
       {
         "num": "Schritt 3 · Board & Programmer wählen (2 Klicks):",
         "bullets": [
           "Board: `Tiny Arc Buddy (ATtiny85, 8 MHz)`",
-          "Programmer: `USBasp (Tiny Arc Buddy)` (bei `1\u00A0MHz`-Chip: `USBasp Slow`)"
+          "Programmer: `USBasp (Tiny Arc Buddy)`"
         ]
       }
     ]
@@ -53,7 +53,7 @@
     "heading": "2. Workshop-Workflow (pro Schülerin)",
     "steps": [
       {
-        "num": "Checkpoint A · Sichtprüfung vor ATtiny85 (Heft S. 11–12):",
+        "num": "Checkpoint A · Sichtprüfung vor ATtiny85:",
         "bullets": [
           "Lötstellen prüfen; Kerben (`DIL-8` & `ATtiny85`) OBEN",
           "`LED` (`+`) oben, Buzzer (`+`) oben, Batteriehalter auf RÜCKSEITE",
@@ -63,14 +63,14 @@
       {
         "num": "Checkpoint B · Schalter-Check vor dem Flashen:",
         "bullets": [
-          "Power-Schalter auf `OFF` (trennt `3\u00A0V`-Batterie sicher vom `5\u00A0V`-`USBasp`!)",
+          "Power-Schalter auf `OFF` (trennt `3\u00A0V`-Batterie vom `USBasp`!)",
           "Sound-Schalter (`DIP`) links auf `OFF` (sonst blockiert Buzzer `MISO`!)"
         ]
       },
       {
-        "num": "Schritt 4 · Fuses setzen (1× pro neuem Chip: 1 auf 8 MHz):",
+        "num": "Schritt 4 · Fuses setzen (1× pro Chip: 1 auf 8 MHz):",
         "bullets": [
-          "2×3-Stecker gerade auf `ICSP`-Kontakte drücken (`Pin 1` = `MISO` unten rechts)",
+          "2×3-Stecker in `ICSP`-Kontakte einsetzen (`GND` auf `GND`)",
           "Einmalig `Tools > Burn Bootloader` ausführen"
         ]
       },
@@ -79,7 +79,8 @@
         "bullets": [
           "`File > Examples > TinyArcBuddy` > Wunsch-App öffnen",
           "In `ZONE 1` gemeinsam `OWNER_NAME` & `BUILD_DATE` eintragen",
-          "`USBasp` anhalten & `Upload` klicken – danach Sound & Power auf `ON`!"
+          "`USBasp` anhalten & `Upload` klicken – danach Sound & Power auf `ON`",
+					"Gegebenenfalls noch weitere Code-Modifikationen durchführen"
         ]
       }
     ]
@@ -87,7 +88,7 @@
   "usbasp_card": {
     "heading": "USBasp Jumper-Check (V2.0 · 5\u00A0V!)",
     "warning_title": "WICHTIGER 5\u00A0V-HINWEIS:",
-    "warning_text": "Unser `USBasp` liefert `5\u00A0V` (`JP1` = `5V`, `JP2` & `JP3` offen). Beim Flashen MUSS der Power-Schalter auf `OFF` stehen, damit die `3\u00A0V`-Knopfzelle sicher getrennt bleibt!"
+    "warning_text": "`USBasp` liefert `5\u00A0V` (`JP1` = `5V`, `JP2` & `JP3` offen). Beim Flashen MUSS der Power-Schalter auf `OFF` stehen, damit die `3\u00A0V`-Knopfzelle sicher getrennt bleibt!"
   },
   "icsp_card": {
     "heading": "Platine & 6-Pin ICSP-Belegung (Rev. 1.1)"
@@ -98,8 +99,8 @@
       {
         "problem": "Upload / avrdude-Fehler",
         "bullets": [
-          "Sound-`DIP` wirklich links auf `OFF`? 2×3-Stecker richtig herum (`Pin 1` = `MISO` unten rechts) & fest angedrückt?",
-          "Bei fabrikneuem `1\u00A0MHz`-Chip kurz `USBasp Slow` wählen (oder `JP3` am `USBasp` stecken)."
+          "Sound-`DIP` wirklich links auf `OFF`? 2×3-Stecker richtig herum (`GND` auf `GND`) & fest angedrückt?",
+          "Bei fabrikneuem `1\u00A0MHz`-Chip `USBasp Slow` wählen (oder `JP3` am `USBasp` schließen)."
         ]
       },
       {
@@ -113,13 +114,13 @@
         "problem": "Kein Ton aus Buzzer",
         "bullets": [
           "Sound-`DIP` nach dem Flashen wieder nach rechts auf `ON` geschoben?",
-          "Buzzer-Polung (`+` oben) prüfen & kleinen Schutzaufkleber über dem Schallloch abziehen."
+          "Buzzer-Polung (`+` oben) prüfen & kleinen Aufkleber über dem Schallloch abziehen."
         ]
       },
       {
         "problem": "Tasten / FIRE ohne Funktion",
         "bullets": [
-          "Beispiel `00_HardwareTest` flashen (zeigt alle 3 Tasten & Live-ADC-Wert von `FIRE`!).",
+          "Beispiel `00_HardwareTest` flashen (zeigt alle 3 Tasten & ADC-Wert von `FIRE`!).",
           "Reagiert `FIRE` nicht: `68\u00A0kΩ` / `10\u00A0kΩ` Widerstände auf Vertauschung oder Lötbrücke prüfen."
         ]
       },

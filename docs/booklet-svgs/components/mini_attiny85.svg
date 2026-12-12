@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <title>Mini: ATtiny85 Mikrocontroller</title>
+  <g id="Mini-ATtiny85">
+    <rect x="1.0" y="3.4" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="1.0" y="7.2" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="1.0" y="11.0" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="1.0" y="14.8" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="16.6" y="3.4" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="16.6" y="7.2" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="16.6" y="11.0" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="16.6" y="14.8" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>
+    <rect x="3.4" y="1.0" width="13.2" height="18.0" rx="0.9" fill="#111827" stroke="#334155" stroke-width="0.7"/>
+    <path d="M 7.5 1.0 A 2.5 2.5 0 0 0 12.5 1.0 Z" fill="#FF6B00"/>
+    <circle cx="6.2" cy="4.2" r="1.05" fill="#F8FAFC"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <title>Mini: 0,96-Zoll OLED Display</title>
+  <g id="Mini-OLED">
+    <rect x="1.0" y="1.0" width="18.0" height="18.0" rx="1.1" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="0.65"/>
+    <circle cx="6.2" cy="2.8" r="0.7" fill="#E2E8F0"/><circle cx="8.7" cy="2.8" r="0.7" fill="#E2E8F0"/>
+    <circle cx="11.3" cy="2.8" r="0.7" fill="#E2E8F0"/><circle cx="13.8" cy="2.8" r="0.7" fill="#E2E8F0"/>
+    <rect x="2.2" y="4.6" width="15.6" height="11.2" rx="0.5" fill="#0B0F19" stroke="#334155" stroke-width="0.45"/>
+    <rect x="6.2" y="6.1" width="7.6" height="8.2" rx="1.0" fill="none" stroke="#38BDF8" stroke-width="0.75"/>
+    <rect x="7.4" y="7.1" width="5.2" height="3.6" rx="0.35" fill="none" stroke="#38BDF8" stroke-width="0.5"/>
+    <circle cx="9.1" cy="8.7" r="0.45" fill="#38BDF8"/><circle cx="10.9" cy="8.7" r="0.45" fill="#38BDF8"/>
+    <circle cx="11.3" cy="12.5" r="0.5" fill="#38BDF8"/><line x1="7.6" y1="12.4" x2="9.4" y2="12.4" stroke="#38BDF8" stroke-width="0.6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -76,9 +76,11 @@ class EagleBoard:
         self.bw = self.xmax - self.xmin
         self.bh = self.ymax - self.ymin
 
-        # Active canvas margins (updated per render call)
+        # Active canvas margins (updated per render call; mx_r/my_b default to mx/my)
         self.mx = 4.0
         self.my = 4.0
+        self.mx_r = None
+        self.my_b = None
 
         for h in self.plain.findall("hole"):
             self.holes.append((float(h.attrib["x"]), float(h.attrib["y"]), float(h.attrib["drill"])))
@@ -148,11 +150,21 @@ class EagleBoard:
 
     @property
     def svg_w(self):
-        return self.bw + 2.0 * self.mx
+        mr = self.mx if self.mx_r is None else self.mx_r
+        return self.bw + self.mx + mr
 
     @property
     def svg_h(self):
-        return self.bh + 2.0 * self.my
+        mb = self.my if self.my_b is None else self.my_b
+        return self.bh + self.my + mb
+
+    def pad_center(self, ename: str):
+        el = self.elements[ename]
+        pdata = self.packages[(el["lib"], el["pkg"])]
+        pts = [transform_eagle(p["x"], p["y"], el["x"], el["y"], el["rot"]) for p in pdata["pads"]]
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        return ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
 
     def to_svg(self, x: float, y: float, bottom: bool = False):
         if bottom:
@@ -279,8 +291,8 @@ class EagleBoard:
                     f'font-family="Titillium Web" font-weight="bold" font-size="1.45" opacity="0.9">{escape(el["val"])}</text>'
                 )
             s1 = self.elements["S1"]
-            sx_off, sy_off = self.to_svg(s1["x"] - 3.3, s1["y"] - 3.1, False)
-            sx_on, sy_on = self.to_svg(s1["x"] + 3.0, s1["y"] - 3.1, False)
+            sx_off, sy_off = self.to_svg(s1["x"] - 3.3, s1["y"] - 3.35, False)
+            sx_on, sy_on = self.to_svg(s1["x"] + 3.0, s1["y"] - 3.35, False)
             lines.append(
                 f'    <text x="{sx_off:.2f}" y="{sy_off:.2f}" text-anchor="middle" fill="{COL_SILK}" '
                 f'font-family="Titillium Web" font-weight="bold" font-size="1.35">OFF</text>'
@@ -489,8 +501,11 @@ class EagleBoard:
 
         # 1. Focus frame(s): group all 5 resistors into ONE clean frame
         if set(active_parts) == {"R1", "R2", "R3", "R4", "R5"}:
-            sx, sy_top = self.to_svg(46.04, 26.04, bottom)
-            _, sy_bot = self.to_svg(46.04, 12.70, bottom)
+            r_xs = [self.elements[r]["x"] for r in ("R1", "R2", "R3", "R4", "R5")]
+            r_ys = [self.elements[r]["y"] for r in ("R1", "R2", "R3", "R4", "R5")]
+            r_cx = sum(r_xs) / len(r_xs)
+            sx, sy_top = self.to_svg(r_cx, max(r_ys), bottom)
+            _, sy_bot = self.to_svg(r_cx, min(r_ys), bottom)
             rx, ry, rw, rh = sx - 6.8, sy_top - 2.4, 13.6, (sy_bot - sy_top) + 4.8
             lines.append(f'    <rect x="{rx:.2f}" y="{ry:.2f}" width="{rw:.2f}" height="{rh:.2f}" rx="1.8" fill="{COL_FOCUS_GOLD}" opacity="0.14"/>')
             lines.append(f'    <rect x="{rx:.2f}" y="{ry:.2f}" width="{rw:.2f}" height="{rh:.2f}" rx="1.8" fill="none" stroke="#1E0B30" stroke-width="1.25" opacity="0.50"/>')
@@ -523,28 +538,28 @@ class EagleBoard:
             board_bot = self.my + self.bh
 
             if side == "right":
-                bx = board_right + 2.8
-                by = max(1.2, min(self.svg_h - bh - 1.2, ty - bh / 2.0))
+                bx = board_right + 2.4
+                by = max(1.0, min(self.svg_h - bh - 1.0, ty - bh / 2.0))
                 ax, ay = bx, by + bh / 2.0
-                mid_x = board_right + 1.4
+                mid_x = board_right + 1.2
                 pts = f"{tx:.2f},{ty:.2f} {mid_x:.2f},{ty:.2f} {mid_x:.2f},{ay:.2f} {ax:.2f},{ay:.2f}"
             elif side == "left":
-                bx = max(1.0, board_left - 2.8 - bw)
-                by = max(1.2, min(self.svg_h - bh - 1.2, ty - bh / 2.0))
+                bx = max(0.8, board_left - 2.4 - bw)
+                by = max(1.0, min(self.svg_h - bh - 1.0, ty - bh / 2.0))
                 ax, ay = bx + bw, by + bh / 2.0
-                mid_x = board_left - 1.4
+                mid_x = board_left - 1.2
                 pts = f"{tx:.2f},{ty:.2f} {mid_x:.2f},{ty:.2f} {mid_x:.2f},{ay:.2f} {ax:.2f},{ay:.2f}"
             elif side == "top":
-                bx = max(1.2, min(self.svg_w - bw - 1.2, tx - bw / 2.0))
-                by = max(1.0, board_top - 2.6 - bh)
+                bx = max(1.0, min(self.svg_w - bw - 1.0, tx - bw / 2.0))
+                by = max(1.0, board_top - 2.4 - bh)
                 ax, ay = bx + bw / 2.0, by + bh
-                mid_y = board_top - 1.3
+                mid_y = board_top - 1.2
                 pts = f"{tx:.2f},{ty:.2f} {tx:.2f},{mid_y:.2f} {ax:.2f},{mid_y:.2f} {ax:.2f},{ay:.2f}"
             else:  # bottom
-                bx = max(1.2, min(self.svg_w - bw - 1.2, tx - bw / 2.0))
-                by = min(self.svg_h - bh - 1.0, board_bot + 2.6)
+                bx = max(1.0, min(self.svg_w - bw - 1.0, tx - bw / 2.0))
+                by = min(self.svg_h - bh - 1.0, board_bot + 2.4)
                 ax, ay = bx + bw / 2.0, by
-                mid_y = board_bot + 1.3
+                mid_y = board_bot + 1.2
                 pts = f"{tx:.2f},{ty:.2f} {tx:.2f},{mid_y:.2f} {ax:.2f},{mid_y:.2f} {ax:.2f},{ay:.2f}"
 
             # Crisp white-halo leader line + colored inner stroke
@@ -570,9 +585,12 @@ class EagleBoard:
         return "\n".join(lines)
 
     def build_svg(self, installed, active, bottom=False, with_chip=False, with_battery=False,
-                  callout=None, title="", margin_x=4.0, margin_y=4.0, dim_installed=True) -> str:
+                  callout=None, title="", margin_x=4.0, margin_y=4.0, dim_installed=True,
+                  margin_r=None, margin_b=None) -> str:
         self.mx = margin_x
         self.my = margin_y
+        self.mx_r = margin_r
+        self.my_b = margin_b
 
         parts = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -820,6 +838,104 @@ def write_standalone_components():
     save_comp("comp_resistors_all3.svg", "Alle 3 Widerstandswerte (680R, 10k, 68k)", 74.2, 18.0,
               '  <g id="Resistors-All3">\n' + "\n".join(all3_parts) + '\n  </g>')
 
+    # --------------------------------------------------------------------------
+    # Clean text-free, tightly-cropped mini component icons for step title bars
+    # (No frame, no +/-/text labels -> sit cleanly inline right next to titles!)
+    # --------------------------------------------------------------------------
+    r_bands = RESISTOR_BANDS["10k"][0]
+    r_mini_bands = "\n".join(
+        f'    <rect x="{bx:.2f}" y="1.6" width="1.35" height="6.8" fill="{col}"/>'
+        for bx, col in zip([7.6, 9.8, 12.0, 14.2, 17.5], r_bands)
+    )
+    save_comp("mini_resistor.svg", "Mini: Widerstand", 26, 10, f'''  <g id="Mini-Resistor">
+    <line x1="1.0" y1="5.0" x2="25.0" y2="5.0" stroke="#64748B" stroke-width="1.35" stroke-linecap="round"/>
+    <rect x="5.6" y="1.5" width="14.8" height="7.0" rx="2.4" fill="{RESISTOR_BODY_FILL}" stroke="{RESISTOR_BODY_STROKE}" stroke-width="0.65"/>
+{r_mini_bands}
+    <rect x="7.0" y="2.2" width="12.0" height="0.9" rx="0.45" fill="#FFFFFF" opacity="0.28"/>
+  </g>''')
+
+    save_comp("mini_tactile_button.svg", "Mini: Drucktaster", 20, 20, '''  <g id="Mini-Tactile-Button">
+    <rect x="1.2" y="1.2" width="17.6" height="17.6" rx="1.6" fill="#334155" stroke="#0F172A" stroke-width="0.7"/>
+    <rect x="2.8" y="2.8" width="14.4" height="14.4" rx="1.0" fill="#CBD5E1" stroke="#475569" stroke-width="0.5"/>
+    <circle cx="5.0" cy="5.0" r="1.0" fill="#334155"/><circle cx="15.0" cy="5.0" r="1.0" fill="#334155"/>
+    <circle cx="5.0" cy="15.0" r="1.0" fill="#334155"/><circle cx="15.0" cy="15.0" r="1.0" fill="#334155"/>
+    <circle cx="10.0" cy="10.0" r="4.8" fill="#1E293B" stroke="#0F172A" stroke-width="0.7"/>
+  </g>''')
+
+    mini_sock_pins = "\n".join(
+        f'    <circle cx="{px}" cy="{py}" r="1.25" fill="#CBD5E1" stroke="#475569" stroke-width="0.4"/>'
+        for px in (4.2, 13.8) for py in (4.2, 8.2, 12.2, 16.2)
+    )
+    save_comp("mini_dil8_socket.svg", "Mini: DIL-8 Sockel", 18, 20, f'''  <g id="Mini-DIL8-Socket">
+    <rect x="1.4" y="1.0" width="15.2" height="18.0" rx="1.1" fill="#1E293B" stroke="#0F172A" stroke-width="0.7"/>
+    <rect x="6.2" y="3.6" width="5.6" height="12.8" rx="0.7" fill="#475569"/>
+{mini_sock_pins}
+    <path d="M 6.4 1.0 A 2.6 2.6 0 0 0 11.6 1.0 Z" fill="#FF6B00" stroke="#FFFFFF" stroke-width="0.45"/>
+  </g>''')
+
+    save_comp("mini_dip_switch.svg", "Mini: 1P DIP-Schalter", 26, 13, '''  <g id="Mini-DIP-Switch">
+    <rect x="1.0" y="1.0" width="24.0" height="11.0" rx="1.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.7"/>
+    <rect x="4.6" y="3.7" width="16.8" height="5.6" rx="0.8" fill="#1F2937"/>
+    <rect x="5.6" y="4.3" width="6.0" height="4.4" rx="0.6" fill="#F8FAFC" stroke="#64748B" stroke-width="0.45"/>
+  </g>''')
+
+    save_comp("mini_cr2032_holder.svg", "Mini: CR2032 Batteriehalter", 20, 22, '''  <g id="Mini-CR2032-Holder">
+    <circle cx="10.0" cy="9.5" r="8.4" fill="#1E293B" stroke="#0F172A" stroke-width="0.7"/>
+    <circle cx="10.0" cy="9.5" r="6.8" fill="#334155"/>
+    <rect x="6.8" y="15.8" width="6.4" height="5.0" rx="0.8" fill="#1E293B" stroke="#0F172A" stroke-width="0.5"/>
+    <path d="M 3.4 7.6 L 16.6 7.6 L 15.2 11.8 L 4.8 11.8 Z" fill="#E2E8F0" stroke="#475569" stroke-width="0.5"/>
+  </g>''')
+
+    save_comp("mini_oled_096.svg", "Mini: 0,96-Zoll OLED Display", 20, 20, '''  <g id="Mini-OLED">
+    <rect x="1.0" y="1.0" width="18.0" height="18.0" rx="1.1" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="0.65"/>
+    <circle cx="6.2" cy="2.8" r="0.7" fill="#E2E8F0"/><circle cx="8.7" cy="2.8" r="0.7" fill="#E2E8F0"/>
+    <circle cx="11.3" cy="2.8" r="0.7" fill="#E2E8F0"/><circle cx="13.8" cy="2.8" r="0.7" fill="#E2E8F0"/>
+    <rect x="2.2" y="4.6" width="15.6" height="11.2" rx="0.5" fill="#0B0F19" stroke="#334155" stroke-width="0.45"/>
+    <rect x="6.2" y="6.1" width="7.6" height="8.2" rx="1.0" fill="none" stroke="#38BDF8" stroke-width="0.75"/>
+    <rect x="7.4" y="7.1" width="5.2" height="3.6" rx="0.35" fill="none" stroke="#38BDF8" stroke-width="0.5"/>
+    <circle cx="9.1" cy="8.7" r="0.45" fill="#38BDF8"/><circle cx="10.9" cy="8.7" r="0.45" fill="#38BDF8"/>
+    <circle cx="11.3" cy="12.5" r="0.5" fill="#38BDF8"/><line x1="7.6" y1="12.4" x2="9.4" y2="12.4" stroke="#38BDF8" stroke-width="0.6" stroke-linecap="round"/>
+  </g>''')
+
+    save_comp("mini_led_3mm.svg", "Mini: LED 3 mm", 14, 24, '''  <g id="Mini-LED">
+    <line x1="4.8" y1="11.5" x2="4.8" y2="22.8" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="9.2" y1="11.5" x2="9.2" y2="17.8" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M 2.6 10.6 L 2.6 5.6 A 4.4 4.4 0 0 1 11.4 5.6 L 11.4 10.6 Z" fill="#22C55E" stroke="#14532D" stroke-width="0.65"/>
+    <rect x="1.6" y="10.2" width="10.4" height="2.0" rx="0.5" fill="#16A34A" stroke="#14532D" stroke-width="0.55"/>
+    <path d="M 4.4 5.2 A 2.4 2.4 0 0 1 6.8 3.2" fill="none" stroke="#BBF7D0" stroke-width="0.65" stroke-linecap="round"/>
+  </g>''')
+
+    save_comp("mini_slider_switch.svg", "Mini: Power-Schiebeschalter", 26, 18, '''  <g id="Mini-Slider-Switch">
+    <rect x="10.0" y="1.0" width="6.0" height="5.5" rx="0.7" fill="#1E293B" stroke="#0F172A" stroke-width="0.6"/>
+    <rect x="1.4" y="6.0" width="23.2" height="7.8" rx="0.9" fill="#CBD5E1" stroke="#334155" stroke-width="0.75"/>
+    <line x1="6.0" y1="13.8" x2="6.0" y2="17.0" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="13.0" y1="13.8" x2="13.0" y2="17.0" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="20.0" y1="13.8" x2="20.0" y2="17.0" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
+  </g>''')
+
+    save_comp("mini_buzzer.svg", "Mini: Passiver Buzzer", 20, 20, '''  <g id="Mini-Buzzer">
+    <circle cx="10.0" cy="10.0" r="8.8" fill="#1E293B" stroke="#0F172A" stroke-width="0.75"/>
+    <circle cx="10.0" cy="10.0" r="7.2" fill="none" stroke="#475569" stroke-width="0.45"/>
+    <circle cx="10.0" cy="10.0" r="2.4" fill="#090D16" stroke="#64748B" stroke-width="0.55"/>
+  </g>''')
+
+    save_comp("mini_cr2032_battery.svg", "Mini: CR2032 Knopfzelle", 20, 20, '''  <g id="Mini-CR2032-Battery">
+    <circle cx="10.0" cy="10.0" r="8.8" fill="#CBD5E1" stroke="#334155" stroke-width="0.8"/>
+    <circle cx="10.0" cy="10.0" r="7.2" fill="#F1F5F9" stroke="#64748B" stroke-width="0.45"/>
+    <path d="M 5.4 6.2 A 6.2 6.2 0 0 1 11.2 4.0" fill="none" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="round"/>
+  </g>''')
+
+    mini_ic_pins = "\n".join(
+        f'    <rect x="{px}" y="{py}" width="2.4" height="1.35" fill="#CBD5E1" stroke="#334155" stroke-width="0.35"/>'
+        for px in (1.0, 16.6) for py in (3.4, 7.2, 11.0, 14.8)
+    )
+    save_comp("mini_attiny85.svg", "Mini: ATtiny85 Mikrocontroller", 20, 20, f'''  <g id="Mini-ATtiny85">
+{mini_ic_pins}
+    <rect x="3.4" y="1.0" width="13.2" height="18.0" rx="0.9" fill="#111827" stroke="#334155" stroke-width="0.7"/>
+    <path d="M 7.5 1.0 A 2.5 2.5 0 0 0 12.5 1.0 Z" fill="#FF6B00"/>
+    <circle cx="6.2" cy="4.2" r="1.05" fill="#F8FAFC"/>
+  </g>''')
+
     return generated
 
 
@@ -842,36 +958,45 @@ def main():
         (OUT_DIR / fname).write_text(content, encoding="utf-8")
 
     # 2. 12 Step-by-Step SVGs (Option D: Spotlight + Solid Gold Frames + Outside Callouts with Leader Lines)
-    # callout = (target_eagle_x, target_eagle_y, side, label, badge_color)
-    MX, MY = 22.0, 9.5  # generous whitespace so outside callout pills NEVER clip or overlap PCB!
+    # All 11 assembly steps share IDENTICAL canvas margins (left=25.0, right=2.0, top=8.4, bottom=2.0 -> 81.0x60.4 mm)
+    # and callouts are placed exclusively on the left or top side so the purple 54x50 mm PCB sits at the
+    # EXACT same scale and (X, Y) alignment across ALL 11 cards in the booklet!
+    el = board.elements
+    r_xs = [el[r]["x"] for r in ("R1", "R2", "R3", "R4", "R5")]
+    r_ys = [el[r]["y"] for r in ("R1", "R2", "R3", "R4", "R5")]
+    r_cx = sum(r_xs) / len(r_xs)
+
     steps_spec = [
-        ("step_01_resistors.svg",       "Schritt 1: Alle 5 Widerstaende (3x 10k, 1x 68k, 1x 680R)", ["R1", "R2", "R3", "R4", "R5"], False, False, False, (51.1, 19.4, "right",  "5 WIDERST.",      "#D97706")),
-        ("step_02_buttons.svg",         "Schritt 2: 3x Drucktaster (LEFT, RIGHT, FIRE)",             ["LEFT", "RIGHT", "JUMP"],      False, False, False, (18.7,  3.5, "bottom", "3x TASTER",       "#D97706")),
-        ("step_03_dil8_socket.svg",     "Schritt 3: DIL-8 Sockel (Kerbe OBEN!)",                     ["IC1"],                        False, False, False, ( 7.9, 26.3, "left",   "KERBE OBEN!",     "#DC2626")),
-        ("step_04_dip_switch.svg",      "Schritt 4: 1P DIP-Schalter (S1 - ON rechts!)",              ["S1"],                         False, False, False, (10.8, 11.5, "left",   "ON RECHTS!",      "#DC2626")),
-        ("step_05_cr2032_holder.svg",   "Schritt 5: CR2032 Batteriehalter (RÜCKSEITE!)",             ["U$2"],                        True,  False, False, (37.4, 22.5, "left",   "RÜCKSEITE!",      "#DC2626")),
-        ("step_06_oled.svg",            "Schritt 6: 0,96-Zoll OLED Display",                         ["U$1"],                        False, False, False, (26.4, 36.6, "top",    "GERADE LÖTEN",    "#D97706")),
-        ("step_07_led.svg",             "Schritt 7: LED 3 mm (+ langes Bein OBEN!)",                 ["LED1"],                       False, False, False, ( 8.6, 44.5, "left",   "+ LANG OBEN!",    "#DC2626")),
-        ("step_08_slider_switch.svg",   "Schritt 8: Power-Schiebeschalter (S4)",                     ["S4"],                         False, False, False, (35.6, 44.5, "top",    "POWER-SCHALTER",  "#D97706")),
-        ("step_09_buzzer.svg",          "Schritt 9: Passiver Buzzer (+ OBEN!)",                      ["SP1"],                        False, False, False, (46.0, 37.2, "right",  "+ OBEN!",         "#DC2626")),
-        ("step_10_insert_battery.svg",  "Schritt 10: CR2032 Batterie einsetzen (+ sichtbar!)",       ["U$2"],                        True,  False, True,  (37.4, 22.5, "left",   "+ SICHTBAR!",     "#16A34A")),
-        ("step_11_insert_attiny85.svg", "Schritt 11: ATtiny85 mit Tutorin einsetzen (Kerbe!)",       ["IC1"],                        False, True,  False, ( 7.9, 26.0, "left",   "MIT TUTORIN!",    "#DC2626")),
+        ("step_01_resistors.svg",       "Schritt 1: Alle 5 Widerstaende (3x 10k, 1x 68k, 1x 680R)", ["R1", "R2", "R3", "R4", "R5"], False, False, False, (r_cx + 4.8,             max(r_ys) + 2.4,        "top",    "5 WIDERST.",      "#D97706")),
+        ("step_02_buttons.svg",         "Schritt 2: 3x Drucktaster (LEFT, RIGHT, FIRE)",             ["LEFT", "RIGHT", "JUMP"],      False, False, False, (el["LEFT"]["x"] - 3.5,  el["LEFT"]["y"],        "left",   "3x TASTER",       "#D97706")),
+        ("step_03_dil8_socket.svg",     "Schritt 3: DIL-8 Sockel (Kerbe OBEN!)",                     ["IC1"],                        False, False, False, (el["IC1"]["x"],         el["IC1"]["y"] + 5.0,   "left",   "KERBE OBEN!",     "#DC2626")),
+        ("step_04_dip_switch.svg",      "Schritt 4: 1P DIP-Schalter (S1 - ON rechts!)",              ["S1"],                         False, False, False, (el["S1"]["x"] + 2.9,    el["S1"]["y"] - 2.1,    "left",   "ON RECHTS!",      "#DC2626")),
+        ("step_05_cr2032_holder.svg",   "Schritt 5: CR2032 Batteriehalter (RÜCKSEITE!)",             ["U$2"],                        True,  False, False, (el["U$2"]["x"] + 11.0,  el["U$2"]["y"],         "left",   "RÜCKSEITE!",      "#DC2626")),
+        ("step_06_oled.svg",            "Schritt 6: 0,96-Zoll OLED Display",                         ["U$1"],                        False, False, False, (el["U$1"]["x"],         el["U$1"]["y"] - 1.8,   "top",    "GERADE LÖTEN",    "#D97706")),
+        ("step_07_led.svg",             "Schritt 7: LED 3 mm (+ langes Bein OBEN!)",                 ["LED1"],                       False, False, False, (el["LED1"]["x"],        el["LED1"]["y"] + 1.3,  "left",   "+ LANG OBEN!",    "#DC2626")),
+        ("step_08_slider_switch.svg",   "Schritt 8: Power-Schiebeschalter (S4)",                     ["S4"],                         False, False, False, (el["S4"]["x"],          el["S4"]["y"] + 2.3,    "top",    "POWER-SCHALTER",  "#D97706")),
+        ("step_09_buzzer.svg",          "Schritt 9: Passiver Buzzer (+ OBEN!)",                      ["SP1"],                        False, False, False, (el["SP1"]["x"],         el["SP1"]["y"] + 3.6,   "top",    "+ OBEN!",         "#DC2626")),
+        ("step_10_insert_battery.svg",  "Schritt 10: CR2032 Batterie einsetzen (+ sichtbar!)",       ["U$2"],                        True,  False, True,  (el["U$2"]["x"] + 11.0,  el["U$2"]["y"],         "left",   "+ SICHTBAR!",     "#16A34A")),
+        ("step_11_insert_attiny85.svg", "Schritt 11: ATtiny85 mit Tutorin einsetzen (Kerbe!)",       ["IC1"],                        False, True,  False, (el["IC1"]["x"],         el["IC1"]["y"] + 4.7,   "left",   "MIT TUTORIN!",    "#DC2626")),
         ("step_12_finished.svg",        "Schritt 12: Fertiger Tiny Arc Buddy!",                      [],                             False, True,  True,  None),
     ]
+
+    # Uniform fixed canvas for all 11 assembly steps -> 100% identical PCB scale & alignment!
+    STEP_ML, STEP_MR, STEP_MT, STEP_MB = 25.0, 2.0, 8.4, 2.0
 
     installed_so_far = []
     step_list = []
     for fname, title, active, is_bottom, with_chip, with_bat, callout in steps_spec:
         if fname == "step_10_insert_battery.svg":
             prev = [p for p in installed_so_far if p != "U$2"]
-            svg = board.build_svg(prev, ["U$2"], bottom=True, with_battery=True, callout=callout, title=title, margin_x=MX, margin_y=MY)
+            svg = board.build_svg(prev, ["U$2"], bottom=True, with_battery=True, callout=callout, title=title, margin_x=STEP_ML, margin_y=STEP_MT, margin_r=STEP_MR, margin_b=STEP_MB)
         elif fname == "step_11_insert_attiny85.svg":
             prev = [p for p in installed_so_far if p != "IC1"]
-            svg = board.build_svg(prev, ["IC1"], bottom=False, with_chip=True, callout=callout, title=title, margin_x=MX, margin_y=MY)
+            svg = board.build_svg(prev, ["IC1"], bottom=False, with_chip=True, callout=callout, title=title, margin_x=STEP_ML, margin_y=STEP_MT, margin_r=STEP_MR, margin_b=STEP_MB)
         elif fname == "step_12_finished.svg":
             svg = board.build_svg(installed_so_far, [], bottom=False, with_chip=True, with_battery=True, callout=None, title=title, margin_x=4.0, margin_y=4.0, dim_installed=False)
         else:
-            svg = board.build_svg(installed_so_far, active, bottom=is_bottom, with_chip=with_chip, with_battery=with_bat, callout=callout, title=title, margin_x=MX, margin_y=MY)
+            svg = board.build_svg(installed_so_far, active, bottom=is_bottom, with_chip=with_chip, with_battery=with_bat, callout=callout, title=title, margin_x=STEP_ML, margin_y=STEP_MT, margin_r=STEP_MR, margin_b=STEP_MB)
             for p in active:
                 if p not in installed_so_far:
                     installed_so_far.append(p)

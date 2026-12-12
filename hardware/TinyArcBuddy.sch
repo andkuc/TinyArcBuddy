@@ -732,8 +732,8 @@ type 0207, grid 7.5 mm</description>
 <wire x1="1" y1="-5" x2="2" y2="-5" width="0.1524" layer="21"/>
 <wire x1="1" y1="5" x2="2" y2="5" width="0.1524" layer="21"/>
 <wire x1="2" y1="5" x2="2" y2="-5" width="0.1524" layer="21"/>
-<pad name="1" x="0" y="-3.81" drill="0.8" diameter="1.6002" shape="long" rot="R90"/>
-<pad name="16" x="0" y="3.81" drill="0.8" diameter="1.6002" shape="long" rot="R90"/>
+<pad name="1" x="0" y="-3.81" drill="0.8" diameter="1.6002" shape="long" rot="R180"/>
+<pad name="16" x="0" y="3.81" drill="0.8" diameter="1.6002" shape="long" rot="R180"/>
 <text x="-2.794" y="-2.54" size="1.27" layer="25" ratio="10" rot="R90">&gt;NAME</text>
 <text x="-4.699" y="-2.54" size="1.27" layer="27" ratio="10" rot="R90">&gt;VALUE</text>
 <text x="3.3782" y="-3.302" size="0.9906" layer="21" ratio="12" rot="R90">OFF</text>

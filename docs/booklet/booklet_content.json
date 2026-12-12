@@ -23,8 +23,8 @@
     "heading": "Willkommen im Lab!",
     "team_title": "Lerne dein Team kennen",
     "team_bullets": [
-      "Du bist die {{student_role}} (Lead Engineer): Noch nie gelötet oder programmiert? Perfekt – du brauchst keinerlei Vorkenntnisse! Du baust die Konsole selbst mit Unterstützung deiner {{tutor_role}}.",
-      "Deine {{tutor_role}} ist gleichzeitig dein Senior Advisor (Beraterin): {{tutor_pronoun}} begleitet dich Schritt für Schritt und hilft dir sofort weiter. Wenn du dir unsicher bist – frag einfach!"
+      "Du bist die {{student_role}} (Lead Engineer): Noch nie gelötet oder programmiert? Perfekt – du brauchst keinerlei Vorkenntnisse! Du baust und programmierst die Konsole selbst mit Unterstützung deiner {{tutor_role}}.",
+      "Deine {{tutor_role}} ist gleichzeitig dein Senior Advisor (Beraterin): {{tutor_pronoun}} begleitet dich Schritt für Schritt und hilft dir sofort weiter. Und wenn du dir einmal unsicher bist – frag einfach!"
     ],
     "safety_title": "Sicherheit geht vor – Die 4 Goldenen Regeln",
     "safety_intro": "Ein Lötkolben ist ein echtes Profi-Werkzeug und wird bis zu `330\u00A0°C` heiß. Wenn du diese vier einfachen Regeln beachtest, arbeitest du jederzeit sicher und entspannt:",
@@ -32,7 +32,7 @@
     "tools_intro": "An deinem Arbeitsplatz liegt alles bereit, was du für den Aufbau brauchst. Schau kurz nach, ob alle sechs Werkzeuge vor dir liegen:",
     "tools": [
       { "label": "Lötkolben &\nLötzinn", "icon": "icons/icon_soldering_iron.svg" },
-      { "label": "Schwamm /\nMessingwolle", "icon": "icons/icon_sponge.svg" },
+      { "label": "Befeuchteter\nSchwamm", "icon": "icons/icon_sponge.svg" },
       { "label": "Hellblaue\nLötmatte", "icon": "icons/icon_soldering_mat.svg" },
       { "label": "Biegelehre\n(Stufe `2`)", "icon": "icons/icon_bending_gauge.svg" },
       { "label": "Seitenschneider", "icon": "icons/icon_flush_cutter.svg" },
@@ -46,7 +46,7 @@
       {
         "title": "Das Gehirn: ATtiny85",
         "icon": "icons/icon_chip.svg",
-        "text": "Der kleine Chip führt dein `C`-Programm Zeile für Zeile aus. Sein Herz schlägt mit `8\u00A0MHz` – `8\u00A0Mio.` Rechenschritte pro Sekunde!"
+        "text": "Der kleine Chip führt dein `C`-Programm Zeile für Zeile aus. Sein Herz schlägt mit `8\u00A0MHz` – `8\u00A0Mio.` Das sind Rechenschritte pro Sekunde!"
       },
       {
         "title": "Das Gedächtnis: Speicher",
@@ -56,7 +56,7 @@
       {
         "title": "Das Gesicht: OLED-Display",
         "icon": "icons/icon_display.svg",
-        "text": "Ein Gitter aus `128\u00A0×\u00A064` (`8.192`) Lichtpunkten. Der `ATtiny85` schaltet einzelne Pixel `EIN` oder `AUS` für Text und Figuren."
+        "text": "Ein Gitter aus `128\u00A0×\u00A064` (`8.192`) Lichtpunkten. Der `ATtiny85` schaltet einzelne Bildpunkte `EIN` oder `AUS` für Text und Figuren."
       },
       {
         "title": "Die Sinne: Tasten, Licht & Ton",
@@ -85,15 +85,15 @@
       { "qty": "1×", "name": "Lötzinn (bleifrei)", "svg": "components/comp_solder_wire.svg" }
     ],
     "summary_title": "Alles da?",
-    "summary_text": "Alle 14 Teile gezählt? Super! Fehlt etwas, frag deine {{tutor_role}}."
+    "summary_text": "Alle 14 Teile gezählt? Super! Fehlt etwas, dann frage deine {{tutor_role}}."
   },
   "page5_prep": {
     "heading": "Werkzeug-Training 1: Biegen & Ablängen",
-    "intro": "Bevor wir den Lötkolben einschalten, üben wir die zwei wichtigsten Handgriffe: Widerstände mit der Biegelehre (Stufe `2`) sauber in Form bringen – und Drahtenden nach dem Löten sicher kürzen.",
+    "intro": "Bevor wir den Lötkolben einschalten, sehen wir uns die zwei wichtigsten Handgriffe an: Widerstände mit der Biegelehre (Stufe `2`) sauber in Form bringen – und Drahtenden nach dem Löten sicher kürzen.",
     "checklist": [
       "1.\tBauteilwert und Richtung (Kerbe, `+`, `ON`, Rückseite?) mit der Zeichnung vergleichen.",
       "2.\tBauteil flach auf die Platine stecken – nicht schief oder wackelig!",
-      "3.\tNach dem Löten jede Lötstelle kurz prüfen und dann die Beinchen sicher abzwicken."
+      "3.\tNach dem Löten jede Lötstelle kurz prüfen und dann die Beinchen abzwicken."
     ]
   },
   "page6_soldering": {
@@ -102,7 +102,7 @@
     "rule3s": [
       "• Sekunde `1`:\tLötkolben gleichzeitig an das silberne Pad (den Metallring um das Loch) UND das Beinchen halten.",
       "• Sekunde `2`:\tEtwas Lötzinn direkt an die heiße Stelle schieben (fließt wie flüssiges Silber!).",
-      "• Sekunde `3`:\tDas Lötzinn wegziehen, danach den Lötkolben – 2\u00A0Sekunden abkühlen lassen!",
+      "• Sekunde `3`:\tDas Lötzinn wegziehen, danach den Lötkolben. Die Lötstelle 2\u00A0Sekunden abkühlen lassen!",
       "• Tipp:\tLötbrücke passiert? Kein Problem – deine {{tutor_role}} hilft sofort mit der Entlötpumpe!"
     ],
     "encourage_note": "Keine Sorge: Deine allererste Lötstelle muss nicht perfekt sein – Übung macht die Meisterin!"
@@ -164,7 +164,7 @@
       "parts": "1× OLED Display (`GND`–`VCC`–`SCL`–`SDA`)",
       "instruction": "Drehe die Platine wieder auf die Vorderseite. Stecke die 4 Display-Pins oben mittig ein, löte zuerst EINEN Pin fest, richte das Display schön gerade aus und löte dann die übrigen 3 Pins.",
       "warning": "Nicht fest auf das Glas drücken! Die 4 Buchstaben (`GND`–`VCC`–`SCL`–`SDA`) müssen genau zu denen auf der Platine passen.",
-      "tech_info": "Das Display hat `128\u00A0×\u00A064` = `8.192` winzige selbstleuchtende Lichtpunkte (OLEDs) – schwarze Pixel bleiben komplett aus und sparen Strom! Wie bei einem blitzschnellen Morse-Code schickt der `ATtiny85` über nur zwei Leitungen ganze Spielszenen ans Display.",
+      "tech_info": "Das Display hat `128\u00A0×\u00A064` = `8.192` winzige selbstleuchtende Lichtpunkte (OLEDs) – schwarze Pixel bleiben komplett aus und sparen Strom! Wie bei einem blitzschnellen Morse-Code schickt der `ATtiny85` über nur zwei Leitungen ganze Bilder ans Display.",
       "board_svg": "step_06_oled.svg",
       "comp_svg": "components/comp_oled_096.svg"
     },
@@ -204,7 +204,7 @@
       "parts": "1× `3\u00A0V` Lithium Knopfzelle `CR2032`",
       "instruction": "Prüfe zuerst: Power-Schalter auf `OFF`! Drehe die Platine um, fasse die Knopfzelle nur am Rand an und schiebe sie vorsichtig in den Halter, bis sie einrastet.",
       "warning": "`+` & `CR2032` nach OBEN! Nicht mit Fingern gleichzeitig `+` & `−` berühren – entlädt sonst schnell!",
-      "tech_info": "In dieser flachen Lithium-Knopfzelle stecken `3\u00A0V` Spannung und rund `220\u00A0mAh` Kapazität – chemisch gespeicherte Energie, die im geschlossenen Stromkreis zu elektrischem Strom wird. Das reicht für `8\u00A0Mio.` Rechenschritte pro Sekunde und viele Stunden Spaß!",
+      "tech_info": "In dieser flachen Lithium-Knopfzelle stecken `3\u00A0V` Spannung und rund `220\u00A0mAh` Kapazität – chemisch gespeicherte Energie, die im geschlossenen Stromkreis zu elektrischem Strom wird. Das reicht locker für `8\u00A0Mio.` Rechenschritte pro Sekunde und viele Stunden Spaß!",
       "board_svg": "step_10_insert_battery.svg",
       "comp_svg": "components/comp_cr2032_battery.svg"
     },
@@ -231,7 +231,7 @@
   },
   "page13_apps": {
     "heading": "Wähle deine Wunsch-App!",
-    "intro": "Dein Tiny Arc Buddy kann Retro-Spielekonsole ODER schlauer MINT-Taschenrechner sein! Keine Sorge: Wenn du später Lust auf ein anderes Spiel hast, lässt es sich jederzeit wechseln.",
+    "intro": "Dein Tiny Arc Buddy kann Retro-Spielekonsole ODER schlauer MINT-Taschenrechner sein! Keine Sorge: Wenn du später doch Lust auf ein anderes Spiel hast, lässt es sich jederzeit wechseln.",
     "choice_title": "Meine Wunsch-App für heute (ankreuzen):",
     "apps_list": [
       "BrickBreaker",
@@ -249,7 +249,7 @@
       "Schalter-Check: Power-Schalter auf `OFF` und Sound-Schalter (DIP) auf `OFF` (links) stellen!",
       "Gemeinsam in der Arduino IDE öffnen: `File > Examples > TinyArcBuddy` und deine Wunsch-App wählen.",
       "Mit deiner {{tutor_role}} zu `ZONE 1` scrollen und bei `OWNER_NAME` deinen Namen sowie bei `BUILD_DATE` das heutige Datum eintragen.",
-      "Deine {{tutor_role}} hält den `USBasp`-Stecker an die 6 Kontakte – du klickst auf `Upload`! (`USBasp` ist ein kleiner Programmier-Adapter: Er übersetzt deinen Code vom Laptop in elektrische Signale und überträgt ihn direkt in den Speicher des `ATtiny85`.)"
+      "Deine {{tutor_role}} hält den `USBasp`-Stecker an die 6 Kontakte – du klickst auf `Upload`! (`USBasp` ist ein kleiner Programmier-Adapter: Er übersetzt deinen Code vom Laptop in elektrische Signale und überträgt ihn direkt in den Speicher des `ATtiny85`)."
     ],
     "code_snippet": "// ZONE 1: APP SETTINGS (Ändere diese Zeilen!)\n#define OWNER_NAME  \"{{default_owner}}\"\n#define BUILD_DATE  \"{{default_date}}\"\n#define EVENT_LINE1 \"GIRLS' DAY\"\n#define EVENT_LINE2 \"@ HTL KAINDORF\"",
     "tuning_tip": "Profi-Challenge: Gemeinsam mit deiner {{tutor_role}} kannst du in `ZONE 1` auch Leben, Spielgeschwindigkeit oder Melodie-Frequenzen (z. B. `440\u00A0Hz` = Ton A) anpassen!"
@@ -263,7 +263,7 @@
     "learned_cards": [
       {
         "title": "Elektronik & Schaltungen",
-        "text": "Du weißt, wie Widerstände Strom begrenzen, warum LEDs gepolt sind und wie Taster einen Stromkreis schließen.",
+        "text": "Du weißt, dass Widerstände Strom begrenzen, warum LEDs gepolt sind und wie Taster einen Stromkreis schließen.",
         "icon": "icons/icon_circuit.svg"
       },
       {
@@ -285,16 +285,16 @@
     "glossary_title": "Good to know – Dein Mini-Technik-Lexikon",
     "glossary": [
       { "term": "Volt (`V`)",   "desc": "Die elektrische Spannung – der „Druck“, der den Strom antreibt (deine Batterie hat `3\u00A0V`)." },
-      { "term": "Ampere (`A`)", "desc": "Die Stromstärke – wie viel Strom pro Sekunde fließt (`1\u00A0mA` = `0,001\u00A0Ampere`)." },
+      { "term": "Ampere (`A`)", "desc": "Die Stromstärke – wie viel Strom pro Sekunde fließt (`1\u00A0mA` = `0,001\u00A0A`)." },
       { "term": "Ohm (`Ω`)",    "desc": "Der elektrische Widerstand – wie stark ein Bauteil den Strom bremst (`10\u00A0kΩ` = `10.000\u00A0Ω`)." },
       { "term": "CPU",          "desc": "Das Rechenwerk („Gehirn“) – führt Befehle aus (`ATtiny85`: `8\u00A0Mio.` pro Sekunde!)." },
-      { "term": "Byte (`B`)",   "desc": "Speicherplatz für ein Zeichen (z. B. `A`). `1\u00A0KB` entspricht rund `1.000\u00A0Byte`." },
+      { "term": "Byte (`B`)",   "desc": "Speicherplatz für ein Zeichen (z. B. `A`). `1\u00A0KB` entspricht `1.024\u00A0Byte`." },
       { "term": "RAM",          "desc": "Schneller Kurzzeitspeicher im Betrieb – beim Ausschalten wird er wieder gelöscht." }
     ]
   },
   "page16_back": {
     "congrats": "Lust auf mehr Technik?",
-    "subtext": "Du hast heute bewiesen, was in dir steckt – du hast deinen eigenen Taschencomputer gelötet und programmiert! An der {{school_name}} lernst du genau diese Zukunftstechnologien: Informatik, Automatisierung, Mechatronik & Robotik – praxisnah, kreativ und im Team.",
+    "subtext": "Du hast heute bewiesen, was in dir steckt – du hast deinen eigenen Taschencomputer gebaut und programmiert! An der {{school_name}} lernst du genau diese Zukunftstechnologien: Informatik, Automatisierung, Mechatronik & Robotik – praxisnah, kreativ und im Team.",
     "qr_caption": "Scanne den QR-Code & entdecke\ndeine Ausbildung an der {{school_name}}:",
     "qr_url": "{{school_url}}",
     "credits": "{{school_name}} · {{event_title}}\n{{school_motto}} · {{school_url}}",

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">
+  <title>Mini: Passiver Buzzer</title>
+  <g id="Mini-Buzzer">
+    <circle cx="10.0" cy="10.0" r="8.8" fill="#1E293B" stroke="#0F172A" stroke-width="0.75"/>
+    <circle cx="10.0" cy="10.0" r="7.2" fill="none" stroke="#475569" stroke-width="0.45"/>
+    <circle cx="10.0" cy="10.0" r="2.4" fill="#090D16" stroke="#64748B" stroke-width="0.55"/>
+  </g>
+</svg>
