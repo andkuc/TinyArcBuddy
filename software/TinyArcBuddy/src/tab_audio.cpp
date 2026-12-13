@@ -6,40 +6,38 @@
  */
 
 #include "tab_audio.h"
-#include <avr/pgmspace.h>
+#include "tab_hal_priv.h"
 
 static bool sAudioMuted = (TAB_AUDIO_DEFAULT_ON == 0);
 
-void tabAudioInit() {
+void soundInit() {
   DDRB |= (1 << TAB_BUZZER);
   PORTB &= ~(1 << TAB_BUZZER);
   sAudioMuted = (TAB_AUDIO_DEFAULT_ON == 0);
 }
 
-void tabAudioSetMuted(bool muted) {
+void soundMute(bool muted) {
   sAudioMuted = muted;
   if (muted) {
     PORTB &= ~(1 << TAB_BUZZER);
   }
 }
 
-bool tabAudioIsMuted() {
+bool soundIsMuted() {
   return sAudioMuted;
 }
 
-void beep(int freq, int durationMs) {
-  if (sAudioMuted || freq <= 0 || durationMs <= 0) return;
+void soundTone(uint16_t freqHz, uint16_t durationMs) {
+  if (sAudioMuted || freqHz == 0 || durationMs == 0) return;
 
   // Compute half-period in microseconds (clamped to audible/safe range)
-  uint16_t f = (uint16_t)freq;
-  if (f < 40) f = 40;
-  uint16_t halfPeriod = (uint16_t)(500000UL / f);
+  if (freqHz < 40) freqHz = 40;
+  uint16_t halfPeriod = (uint16_t)(500000UL / freqHz);
   if (halfPeriod < 10) halfPeriod = 10;
 
   // Time-bounded loop using millis() avoids a second 32-bit division
   uint16_t start = (uint16_t)millis();
-  uint16_t dur = (uint16_t)durationMs;
-  while ((uint16_t)((uint16_t)millis() - start) < dur) {
+  while ((uint16_t)((uint16_t)millis() - start) < durationMs) {
     PORTB |= (1 << TAB_BUZZER);
     delayMicroseconds(halfPeriod);
     PORTB &= ~(1 << TAB_BUZZER);
@@ -48,12 +46,13 @@ void beep(int freq, int durationMs) {
   PORTB &= ~(1 << TAB_BUZZER);
 }
 
-void playMelody(const int* notesPGM, const int* durationsPGM, uint8_t length) {
+void soundMelody(const TabNote* notesPGM, uint8_t length) {
+  if (sAudioMuted || notesPGM == NULL) return;
   for (uint8_t i = 0; i < length; i++) {
-    int note = (int)pgm_read_word(&notesPGM[i]);
-    int dur = (int)pgm_read_word(&durationsPGM[i]);
-    if (note > 0) beep(note, dur);
-    else delay((unsigned long)dur);
+    uint16_t freq = pgm_read_word(&notesPGM[i].freq);
+    uint16_t dur  = pgm_read_word(&notesPGM[i].durationMs);
+    if (freq > 0) soundTone(freq, dur);
+    else delay(dur);
     delay(20);
   }
 }

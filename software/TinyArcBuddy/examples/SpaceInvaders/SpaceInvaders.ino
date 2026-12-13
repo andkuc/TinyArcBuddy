@@ -33,88 +33,91 @@
 #define LEVEL_BOMB_BOOST  2
 
 // --- Music Studio ---
-const int levelUpMelody[] PROGMEM  = { 440, 554, 659, 880 };
-const int levelUpTempo[]  PROGMEM  = { 100, 100, 100, 300 };
+const TabNote levelUpMelody[] PROGMEM = {
+  { NOTE_A4, 100 }, { NOTE_CS5, 100 }, { NOTE_E5, 100 }, { NOTE_A5, 300 }
+};
 
-const int gameOverMelody[] PROGMEM = { 300, 250, 200, 150 };
-const int gameOverTempo[]  PROGMEM = { 300, 300, 300, 600 };
+const TabNote gameOverMelody[] PROGMEM = {
+  { NOTE_D4, 250 }, { NOTE_C4, 250 }, { NOTE_G3, 250 }, { NOTE_D3, 550 }
+};
 
 // ==============================================================================
 // ZONE 2: THE ENGINE
 // ==============================================================================
 uint8_t gameState = 0;
-int highScore = 0;
-int score = 0;
-int lives = STARTING_LIVES;
-int level = 1;
+int16_t highScore = 0;
+int16_t score = 0;
+int16_t lives = STARTING_LIVES;
+int16_t level = 1;
 
-int shipX = 60;
-int laserX = -1;
-int laserPage = -1;
+int16_t shipX = 60;
+int16_t laserX = -1;
+int8_t  laserRow = -1;
 bool isFired = false;
 
-int starX[3] = { 10, 60, 110 };
-int starPage[3] = { 1, 4, 7 };
-int starTick = 0;
+int16_t starX[3] = { 10, 60, 110 };
+int8_t  starRow[3] = { 1, 4, 5 };
+uint8_t starTick = 0;
 uint8_t bunkerHP[3] = { 3, 3, 3 };
 
 #define ALIEN_ROWS 3
 #define ALIEN_COLS 5
 uint8_t aliens[ALIEN_ROWS];
-int alienX = 10;
-int alienPage = 2;
-int alienDir = 2;
-int aliveCount = 0;
+int16_t alienX = 10;
+int8_t  alienRow = 2;
+int8_t  alienDir = 2;
+uint8_t aliveCount = 0;
 bool animFrame = false;
 
-int bombX = -1;
-int bombPage = -1;
+int16_t bombX = -1;
+int8_t  bombRow = -1;
 bool isBombActive = false;
 
-int ufoX = -16;
+int16_t ufoX = -16;
 bool ufoActive = false;
-int ufoTick = 0;
+uint8_t ufoTick = 0;
 
-int powerX = -1;
-int powerPage = -1;
+int16_t powerX = -1;
+int8_t  powerRow = -1;
 bool powerActive = false;
-int powerTick = 0;
+uint8_t powerTick = 0;
 
 unsigned long lastFrameTime = 0;
-int laserTick = 0;
-int alienTick = 0;
-int bombTick = 0;
+uint8_t laserTick = 0;
+uint8_t alienTick = 0;
+uint8_t bombTick = 0;
 uint8_t marchIndex = 0;
-const int marchNotes[4] PROGMEM = { 200, 150, 100, 60 };
+const uint16_t marchNotes[4] PROGMEM = { 200, 150, 100, 60 };
 
-void drawUI() {
-  drawInt(2, 0, score, 2);
-  drawStringPGM(94, 0, PSTR("L:"));
-  drawInt(108, 0, lives, 1);
+static void drawHUD() {
+  oledNumber(2, 0, score, 2);
+  oledText(94, 0, F("L:"));
+  oledNumber(108, 0, lives, 1);
 }
 
-const uint8_t* bunkerSpriteFor(uint8_t hp) {
+static const uint8_t* bunkerSpriteFor(uint8_t hp) {
   if (hp == 3) return bunker_3;
   if (hp == 2) return bunker_2;
   if (hp == 1) return bunker_1;
   return NULL;
 }
 
-bool hitBunker(int x) {
+static bool hitBunker(int16_t x) {
   for (uint8_t i = 0; i < 3; i++) {
-    int bX = 15 + i * 43;
+    int16_t bX = (int16_t)(15 + i * 43);
     if (bunkerHP[i] > 0 && x >= bX && x <= bX + 12) {
       bunkerHP[i]--;
-      drawSprite(bX, 6, bunkerSpriteFor(bunkerHP[i]), 12, 0);
+      if (bunkerHP[i] == 0) oledErase(bX, 6, 12);
+      else                  oledSprite(bX, 6, bunkerSpriteFor(bunkerHP[i]), 12);
       return true;
     }
   }
   return false;
 }
 
-void resetLevel() {
+static void resetLevel() {
   alienX = 10;
-  alienPage = 2;
+  alienRow = 2;
   alienDir = 2;
   aliveCount = ALIEN_ROWS * ALIEN_COLS;
   for (uint8_t i = 0; i < ALIEN_ROWS; i++) aliens[i] = 0b00011111;
@@ -127,33 +130,33 @@ void resetLevel() {
   oledClear();
 
   for (uint8_t i = 0; i < 3; i++) {
-    drawSprite(15 + i * 43, 6, bunker_3, 12, 0);
+    oledSprite((int16_t)(15 + i * 43), 6, bunker_3, 12);
   }
 }
 
 void setup() {
   buddyInit();
-  highScore = loadHighScore(APP_ID_SPACEINVADERS);
+  highScore = storageLoadScore(APP_ID_SPACEINVADERS);
 }
 
 void loop() {
-  unsigned long currentMillis = millis();
+  unsigned long now = millis();
 
   // STATE 0: SPLASH
   if (gameState == 0) {
     oledClear();
-    drawSprite(16, 3, alienA_frame1, 8, 0);
-    drawSprite(104, 3, alienA_frame2, 8, 0);
-    drawLargeSprite(48, 2, tabLogo32x32, 32, 4);
-    drawBarPGM(7, PSTR("SPACE INVADERS"), false);
+    oledSprite(16, 3, alienA_frame1, 8);
+    oledSprite(104, 3, alienA_frame2, 8);
+    oledSpriteLarge(48, 1, tabLogo32x32, 32, 4);
+    oledBar(7, F("SPACE INVADERS"), false);
     delay(2500);
     gameState = 1;
   }
 
   // STATE 1: CREDITS & HIGH SCORE
   if (gameState == 1) {
-    showCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
-    waitForFire();
+    buddyCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
+    btnWaitFire();
     randomSeed(micros());
 
     score = 0;
@@ -166,39 +169,40 @@ void loop() {
 
   // STATE 2: PLAYING
   if (gameState == 2) {
-    if (currentMillis - lastFrameTime < (1000 / GAME_FPS)) return;
-    lastFrameTime = currentMillis;
+    buddyUpdate();
+    if (now - lastFrameTime < (1000 / GAME_FPS)) return;
+    lastFrameTime = now;
 
     // --- Starfield ---
     starTick++;
     if (starTick > 3) {
       starTick = 0;
       for (uint8_t i = 0; i < 3; i++) {
-        drawSprite(starX[i], (uint8_t)starPage[i], NULL, 1, 0);
-        starPage[i]++;
-        if (starPage[i] > 5) {
-          starPage[i] = 1;
-          starX[i] = (int)random(0, 127);
+        oledErase(starX[i], (uint8_t)starRow[i], 1);
+        starRow[i]++;
+        if (starRow[i] > 5) {
+          starRow[i] = 1;
+          starX[i] = (int16_t)random(0, 127);
         }
-        drawSprite(starX[i], (uint8_t)starPage[i], fx_star, 1, 0);
+        oledSprite(starX[i], (uint8_t)starRow[i], fx_star, 1);
       }
     }
 
-    // --- Player ---
-    if (readLeft() && shipX > 2) shipX -= SHIP_SPEED;
-    if (readRight() && shipX < 118) shipX += SHIP_SPEED;
-    drawSprite(shipX, 7, custom_ship, 8, SHIP_SPEED);
-    drawUI();
+    // --- Player Ship ---
+    if (btnHeld(BTN_LEFT) && shipX > 2)    shipX -= SHIP_SPEED;
+    if (btnHeld(BTN_RIGHT) && shipX < 118) shipX += SHIP_SPEED;
+    oledSprite(shipX, 7, custom_ship, 8, SHIP_SPEED);
+    drawHUD();
 
     // --- Player Laser ---
-    if (readFire() && !isFired) {
-      laserX = shipX + 3;
-      beep(800, 18);
+    if (btnHeld(BTN_FIRE) && !isFired) {
+      laserX = (int16_t)(shipX + 3);
+      soundTone(800, 18);
       if (!hitBunker(laserX)) {
-        laserPage = 6;
+        laserRow = 6;
         isFired = true;
         laserTick = 0;
-        drawSprite(laserX, 6, fx_laser, 2, 0);
+        oledSprite(laserX, 6, fx_laser, 2);
       }
     }
 
@@ -206,40 +210,40 @@ void loop() {
       laserTick++;
       if (laserTick >= LASER_SPEED) {
         laserTick = 0;
-        drawSprite(laserX, (uint8_t)laserPage, NULL, 2, 0);
-        laserPage--;
+        oledErase(laserX, (uint8_t)laserRow, 2);
+        laserRow--;
 
         // UFO Hit
-        if (ufoActive && laserPage == 1 && laserX >= ufoX && laserX <= ufoX + 16) {
+        if (ufoActive && laserRow == 1 && laserX >= ufoX && laserX <= ufoX + 16) {
           ufoActive = false;
           isFired = false;
           score += UFO_POINTS;
-          drawSprite(ufoX, 1, fx_explosion, 8, 2);
-          beep(2000, 40);
+          oledSprite(ufoX, 1, fx_explosion, 8, 2);
+          soundTone(2000, 40);
           delay(25);
-          drawSprite(ufoX, 1, NULL, 16, 2);
+          oledErase(ufoX, 1, 18);
         }
 
         // Alien Hit
-        if (isFired && laserPage >= alienPage && laserPage < alienPage + ALIEN_ROWS) {
-          int row = laserPage - alienPage;
-          for (int c = 0; c < ALIEN_COLS; c++) {
+        if (isFired && laserRow >= alienRow && laserRow < alienRow + ALIEN_ROWS) {
+          int8_t row = (int8_t)(laserRow - alienRow);
+          for (uint8_t c = 0; c < ALIEN_COLS; c++) {
             if (aliens[row] & (1 << c)) {
-              int ax = alienX + (c * 12);
+              int16_t ax = (int16_t)(alienX + c * 12);
               if (laserX >= ax - 1 && laserX <= ax + 8) {
-                aliens[row] &= ~(1 << c);
+                aliens[row] &= (uint8_t)~(1 << c);
                 aliveCount--;
                 isFired = false;
-                score += (ALIEN_POINTS * level);
-                drawSprite(ax, (uint8_t)laserPage, fx_explosion, 8, 0);
-                beep(2000, 25);
+                score += (int16_t)(ALIEN_POINTS * level);
+                oledSprite(ax, (uint8_t)laserRow, fx_explosion, 8);
+                soundTone(2000, 25);
                 delay(25);
-                drawSprite(ax, (uint8_t)laserPage, NULL, 8, 0);
+                oledErase(ax, (uint8_t)laserRow, 8);
 
                 if (!powerActive && random(100) < POWERUP_CHANCE) {
                   powerActive = true;
-                  powerX = ax + 1;
-                  powerPage = laserPage;
+                  powerX = (int16_t)(ax + 1);
+                  powerRow = laserRow;
                 }
                 break;
               }
@@ -248,57 +252,60 @@ void loop() {
         }
 
         if (isFired) {
-          if (laserPage < 1) isFired = false;
-          else drawSprite(laserX, (uint8_t)laserPage, fx_laser, 2, 0);
+          if (laserRow < 1) isFired = false;
+          else oledSprite(laserX, (uint8_t)laserRow, fx_laser, 2);
         }
       }
     }
 
     // --- Aliens ---
     alienTick++;
-    int currentAlienSpeed = ALIEN_BASE_SPEED + (aliveCount * ALIEN_SLOW_FACTOR) - (level * LEVEL_SPEED_BOOST);
+    int16_t currentAlienSpeed = (int16_t)(ALIEN_BASE_SPEED + (aliveCount * ALIEN_SLOW_FACTOR)
+                                          - (level * LEVEL_SPEED_BOOST));
     if (currentAlienSpeed < 1) currentAlienSpeed = 1;
 
-    if (alienTick >= currentAlienSpeed) {
+    if (alienTick >= (uint8_t)currentAlienSpeed) {
       alienTick = 0;
       animFrame = !animFrame;
       alienX += alienDir;
 
       if (alienX > 66 || alienX < 2) {
-        alienDir = -alienDir;
+        alienDir = (int8_t)(-alienDir);
         alienX += alienDir;
-        alienPage++;
+        alienRow++;
         oledClear();
         for (uint8_t i = 0; i < 3; i++) {
-          if (bunkerHP[i] > 0) drawSprite(15 + i * 43, 6, bunkerSpriteFor(bunkerHP[i]), 12, 0);
+          if (bunkerHP[i] > 0) {
+            oledSprite((int16_t)(15 + i * 43), 6, bunkerSpriteFor(bunkerHP[i]), 12);
+          }
         }
-        if (alienPage + ALIEN_ROWS > 7) {
+        if (alienRow + ALIEN_ROWS > 7) {
           gameState = 3;
           return;
         }
       }
 
-      for (int r = 0; r < ALIEN_ROWS; r++) {
+      for (uint8_t r = 0; r < ALIEN_ROWS; r++) {
         const uint8_t* sp = (r == 0) ? (animFrame ? alienA_frame1 : alienA_frame2)
                                      : (animFrame ? alienB_frame1 : alienB_frame2);
-        for (int c = 0; c < ALIEN_COLS; c++) {
+        for (uint8_t c = 0; c < ALIEN_COLS; c++) {
           if (aliens[r] & (1 << c)) {
-            drawSprite(alienX + (c * 12), (uint8_t)(alienPage + r), sp, 8, 2);
+            oledSprite((int16_t)(alienX + c * 12), (uint8_t)(alienRow + r), sp, 8, 2);
           }
         }
       }
 
-      beep((int)pgm_read_word(&marchNotes[marchIndex]), 12);
-      marchIndex = (marchIndex + 1) & 0x03;
+      soundTone(pgm_read_word(&marchNotes[marchIndex]), 12);
+      marchIndex = (uint8_t)((marchIndex + 1) & 0x03);
 
-      int currentBombChance = BOMB_CHANCE + (level * LEVEL_BOMB_BOOST);
+      int16_t currentBombChance = (int16_t)(BOMB_CHANCE + (level * LEVEL_BOMB_BOOST));
       if (currentBombChance > 50) currentBombChance = 50;
       if (!isBombActive && random(100) < currentBombChance) {
-        int randCol = (int)random(ALIEN_COLS);
-        for (int r = ALIEN_ROWS - 1; r >= 0; r--) {
+        uint8_t randCol = (uint8_t)random(ALIEN_COLS);
+        for (int8_t r = ALIEN_ROWS - 1; r >= 0; r--) {
           if (aliens[r] & (1 << randCol)) {
-            bombX = alienX + (randCol * 12) + 3;
-            bombPage = alienPage + r + 1;
+            bombX = (int16_t)(alienX + randCol * 12 + 3);
+            bombRow = (int8_t)(alienRow + r + 1);
             isBombActive = true;
             bombTick = 0;
             break;
@@ -308,10 +315,10 @@ void loop() {
 
       if (aliveCount == 0) {
         level++;
-        playMelody(levelUpMelody, levelUpTempo, 4);
+        soundMelody(levelUpMelody, TAB_MELODY_LEN(levelUpMelody));
         oledClear();
-        drawStringPGM(36, 3, PSTR("LEVEL "));
-        drawInt(72, 3, level);
+        uint8_t x = oledText(36, 3, F("LEVEL "));
+        oledNumber(x, 3, level);
         delay(1200);
         resetLevel();
       }
@@ -322,23 +329,23 @@ void loop() {
       bombTick++;
       if (bombTick >= (LASER_SPEED * 2)) {
         bombTick = 0;
-        drawSprite(bombX, (uint8_t)bombPage, NULL, 3, 0);
-        bombPage++;
+        oledErase(bombX, (uint8_t)bombRow, 3);
+        bombRow++;
 
-        if (bombPage == 6 && hitBunker(bombX)) {
+        if (bombRow == 6 && hitBunker(bombX)) {
           isBombActive = false;
         }
 
-        if (isBombActive && bombPage == 7 && bombX + 2 >= shipX && bombX <= shipX + 8) {
-          drawSprite(shipX, 7, fx_explosion, 8, 2);
+        if (isBombActive && bombRow == 7 && bombX + 2 >= shipX && bombX <= shipX + 8) {
+          oledSprite(shipX, 7, fx_explosion, 8, 2);
           oledShake();
           lives--;
           isBombActive = false;
           if (lives <= 0) gameState = 3;
-        } else if (bombPage > 7) {
+        } else if (bombRow > 7) {
           isBombActive = false;
         } else if (isBombActive) {
-          drawSprite(bombX, (uint8_t)bombPage, fx_bomb, 3, 0);
+          oledSprite(bombX, (uint8_t)bombRow, fx_bomb, 3);
         }
       }
     }
@@ -347,7 +354,7 @@ void loop() {
     if (!ufoActive && random(1000) < UFO_CHANCE) {
       ufoActive = true;
       ufoX = 126;
-      beep(1500, 25);
+      soundTone(1500, 25);
     }
     if (ufoActive) {
       ufoTick++;
@@ -356,9 +363,9 @@ void loop() {
         ufoX -= 2;
         if (ufoX < -16) {
           ufoActive = false;
-          drawSprite(0, 1, NULL, 16, 0);
+          oledErase(0, 1, 16);
         } else {
-          drawSprite(ufoX, 1, ufo_sprite, 16, 2);
+          oledSprite(ufoX, 1, ufo_sprite, 16, 2);
         }
       }
     }
@@ -368,17 +375,17 @@ void loop() {
       powerTick++;
       if (powerTick > 3) {
         powerTick = 0;
-        drawSprite(powerX, (uint8_t)powerPage, NULL, 7, 0);
-        powerPage++;
-        if (powerPage == 7 && powerX + 7 >= shipX && powerX <= shipX + 8) {
+        oledErase(powerX, (uint8_t)powerRow, 7);
+        powerRow++;
+        if (powerRow == 7 && powerX + 7 >= shipX && powerX <= shipX + 8) {
           lives++;
           powerActive = false;
-          beep(1000, 80);
-          beep(1500, 80);
-        } else if (powerPage > 7) {
+          soundTone(1000, 80);
+          soundTone(1500, 80);
+        } else if (powerRow > 7) {
           powerActive = false;
         } else {
-          drawSprite(powerX, (uint8_t)powerPage, fx_heart, 7, 0);
+          oledSprite(powerX, (uint8_t)powerRow, fx_heart, 7);
         }
       }
     }
@@ -388,9 +395,9 @@ void loop() {
   if (gameState == 3) {
     if (score > highScore) {
       highScore = score;
-      saveHighScore(APP_ID_SPACEINVADERS, highScore);
+      storageSaveScore(APP_ID_SPACEINVADERS, highScore);
     }
-    showGameOver(score, gameOverMelody, gameOverTempo, 4);
+    buddyGameOver(score, gameOverMelody, TAB_MELODY_LEN(gameOverMelody));
     gameState = 1;
   }
 }

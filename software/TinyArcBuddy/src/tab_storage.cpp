@@ -1,6 +1,6 @@
 /*
  * =========================================================================================
- * TINY ARC BUDDY - EEPROM STORAGE (APP-TAGGED HIGHSCORES & VERSIONED SETTINGS)
+ * TINY ARC BUDDY - EEPROM STORAGE (HIGH SCORES & DEVICE SETTINGS)
  * Copyright (c) 2026 Andreas Kucher - MIT License
  * =========================================================================================
  */
@@ -12,16 +12,16 @@ static const uint8_t kHighScoreMagic = 0xAB;
 static const uint8_t kSettingsMagic  = 0x54;
 static const uint8_t kSettingsVer    = 0x01;
 
-int loadHighScore(uint8_t appId) {
+int16_t storageLoadScore(uint8_t appId) {
   uint8_t magic = eeprom_read_byte((const uint8_t*)0);
   uint8_t storedId = eeprom_read_byte((const uint8_t*)1);
   if (magic != kHighScoreMagic || storedId != appId) return 0;
-  int score = (int)eeprom_read_word((const uint16_t*)2);
+  int16_t score = (int16_t)eeprom_read_word((const uint16_t*)2);
   if (score < 0 || score > 9999) return 0;
   return score;
 }
 
-void saveHighScore(uint8_t appId, int score) {
+void storageSaveScore(uint8_t appId, int16_t score) {
   if (score < 0) score = 0;
   if (score > 9999) score = 9999;
   eeprom_update_byte((uint8_t*)0, kHighScoreMagic);
@@ -33,7 +33,7 @@ static uint8_t calcSettingsCrc(uint8_t flags, uint8_t contrast) {
   return (uint8_t)(kSettingsMagic ^ kSettingsVer ^ flags ^ contrast ^ 0xA5);
 }
 
-bool tabLoadSettings(TabSettings* out) {
+bool storageLoadSettings(TabSettings* out) {
   if (out == NULL) return false;
   uint8_t magic    = eeprom_read_byte((const uint8_t*)(TAB_EEPROM_SETTINGS_ADDR + 0));
   uint8_t ver      = eeprom_read_byte((const uint8_t*)(TAB_EEPROM_SETTINGS_ADDR + 1));
@@ -52,7 +52,7 @@ bool tabLoadSettings(TabSettings* out) {
   return true;
 }
 
-void tabSaveSettings(const TabSettings* settings) {
+void storageSaveSettings(const TabSettings* settings) {
   if (settings == NULL) return;
   eeprom_update_byte((uint8_t*)(TAB_EEPROM_SETTINGS_ADDR + 0), kSettingsMagic);
   eeprom_update_byte((uint8_t*)(TAB_EEPROM_SETTINGS_ADDR + 1), kSettingsVer);

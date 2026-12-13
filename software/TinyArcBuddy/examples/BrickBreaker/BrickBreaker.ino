@@ -24,130 +24,112 @@
 #define GAME_FPS        30
 #define BASE_BALL_SPEED 8
 
-// --- Music Studio (Frequencies in Hz, Tempo in ms) ---
-const int levelUpMelody[] PROGMEM  = { 440, 554, 659, 880 };
-const int levelUpTempo[]  PROGMEM  = { 100, 100, 100, 300 };
+// --- Music Studio ---
+const TabNote levelUpMelody[] PROGMEM = {
+  { NOTE_A4, 100 }, { NOTE_CS5, 100 }, { NOTE_E5, 100 }, { NOTE_A5, 300 }
+};
 
-const int gameOverMelody[] PROGMEM = { 300, 250, 200, 150 };
-const int gameOverTempo[]  PROGMEM = { 300, 300, 300, 600 };
+const TabNote gameOverMelody[] PROGMEM = {
+  { NOTE_D4, 250 }, { NOTE_C4, 250 }, { NOTE_G3, 250 }, { NOTE_D3, 550 }
+};
 
 // ==============================================================================
 // ZONE 2: THE ENGINE
 // ==============================================================================
 uint8_t gameState = 0;
-int highScore = 0;
-int score = 0;
-int lives = STARTING_LIVES;
-int level = 1;
+int16_t highScore = 0;
+int16_t score = 0;
+int16_t lives = STARTING_LIVES;
+int16_t level = 1;
 
 uint8_t currentLevel[BRICK_ROWS * BRICK_COLS];
-int bricksRemaining = 0;
+int16_t bricksRemaining = 0;
 
-int paddleX = 56;
-int paddleMode = 0;
-int paddleTimer = 0;
+int16_t paddleX = 56;
+uint8_t paddleMode = 0;
+int16_t paddleTimer = 0;
 
 bool modActive = false;
-int modX = -1;
-int modPage = -1;
-int modTick = 0;
+int16_t modX = -1;
+int8_t modRow = -1;
+uint8_t modTick = 0;
 
 // Fixed-Point Physics Engine (10x scaled)
-int ballX = 640;
-int ballY = 500;
-int ballDx = 8;
-int ballDy = -8;
-int oldDrawX = -1;
-int oldDrawY = -1;
+int16_t ballX = 640;
+int16_t ballY = 500;
+int16_t ballDx = 8;
+int16_t ballDy = -8;
+int16_t oldDrawX = -1;
+int16_t oldDrawY = -1;
 
 unsigned long lastFrameTime = 0;
 
-void drawUI() {
-  drawStringPGM(8, 0, PSTR("SCORE:"));
-  drawInt(48, 0, score, 2);
-  drawStringPGM(94, 0, PSTR("L:"));
-  drawInt(108, 0, lives, 1);
+static void drawHUD() {
+  oledText(8, 0, F("SCORE:"));
+  oledNumber(48, 0, score, 2);
+  oledText(94, 0, F("L:"));
+  oledNumber(108, 0, lives, 1);
 }
 
-void renderBall(int x, int y, bool erase) {
-  if (x < 0 || x > 124 || y < 0 || y > 60) return;
-  uint8_t page1 = (uint8_t)(y / 8);
-  uint8_t page2 = (uint8_t)((y + 3) / 8);
-  uint8_t shift1 = (uint8_t)(y % 8);
-  uint8_t shift2 = (uint8_t)(8 - shift1);
-  const uint8_t mask = 0b00001111;
-
-  for (uint8_t p = page1; p <= page2; p++) {
-    oledBeginData((uint8_t)x, p);
-    for (uint8_t i = 0; i < 4; i++) {
-      uint8_t col = mask;
-      if (p == page1) col <<= shift1;
-      else col >>= shift2;
-      i2cWrite(erase ? 0x00 : col);
-    }
-    oledEndData();
-  }
-}
-
-const uint8_t* brickSpriteFor(uint8_t bType) {
+static const uint8_t* brickSpriteFor(uint8_t bType) {
   if (bType == 1) return brick_1;
   if (bType == 2) return brick_2;
   if (bType == 3) return brick_3;
   return brick_4;
 }
 
-void loadLevel(int lvlNum) {
+static void loadLevel(int16_t lvlNum) {
   oledClear();
-  drawUI();
+  drawHUD();
 
-  int ptrIdx = (lvlNum - 1) % 10;
+  uint8_t ptrIdx = (uint8_t)((lvlNum - 1) % 10);
   const uint8_t* lvlPtr = (const uint8_t*)pgm_read_word(&levelData[ptrIdx]);
 
   bricksRemaining = 0;
   modActive = false;
   paddleMode = 0;
 
-  for (int i = 0; i < (BRICK_ROWS * BRICK_COLS); i++) {
+  for (uint8_t i = 0; i < (BRICK_ROWS * BRICK_COLS); i++) {
     uint8_t bType = pgm_read_byte(&lvlPtr[i]);
     currentLevel[i] = bType;
     if (bType == 1 || bType == 2 || bType == 4) bricksRemaining++;
 
-    int row = i / BRICK_COLS;
-    int col = i % BRICK_COLS;
+    uint8_t row = (uint8_t)(i / BRICK_COLS);
+    uint8_t col = (uint8_t)(i % BRICK_COLS);
     if (bType > 0) {
-      drawSprite(4 + (col * 12), (uint8_t)(row + 1), brickSpriteFor(bType), 10, 0);
+      oledSprite((int16_t)(4 + col * 12), (uint8_t)(row + 1), brickSpriteFor(bType), 10);
     }
   }
 
   paddleX = 56;
-  ballX = (paddleX + 6) * 10;
+  ballX = (int16_t)((paddleX + 6) * 10);
   ballY = 510;
-  ballDx = BASE_BALL_SPEED + (level / 2);
-  ballDy = -(BASE_BALL_SPEED + (level / 2));
+  ballDx = (int16_t)(BASE_BALL_SPEED + (level / 2));
+  ballDy = (int16_t)(-ballDx);
 
   oldDrawX = -1;
   oldDrawY = -1;
-  drawSprite(paddleX, 7, custom_paddle, 16, 0);
+  oledSprite(paddleX, 7, custom_paddle, 16);
 }
 
 void setup() {
   buddyInit();
-  highScore = loadHighScore(APP_ID_BRICKBREAKER);
+  highScore = storageLoadScore(APP_ID_BRICKBREAKER);
 }
 
 void loop() {
-  unsigned long currentMillis = millis();
+  unsigned long now = millis();
 
   // STATE 0: SPLASH
   if (gameState == 0) {
-    showSplashPGM(PSTR("BRICK BREAKER"), 2500);
+    buddySplash(F("BRICK BREAKER"), 2500);
     gameState = 1;
   }
 
   // STATE 1: CREDITS & HIGH SCORE
   if (gameState == 1) {
-    showCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
-    waitForFire();
+    buddyCredits(EVENT_LINE1, EVENT_LINE2, OWNER_NAME, BUILD_DATE, highScore);
+    btnWaitFire();
     randomSeed(micros());
     score = 0;
     lives = STARTING_LIVES;
@@ -158,40 +140,41 @@ void loop() {
   // STATE 2: LEVEL START
   if (gameState == 2) {
     loadLevel(level);
-    drawBarPGM(5, PSTR("READY?"), false);
+    oledBar(5, F("READY?"), false);
     delay(900);
-    oledClearPage(5);
+    oledClearRow(5);
     lastFrameTime = millis();
     gameState = 3;
   }
 
   // STATE 3: PLAYING
   if (gameState == 3) {
-    if (currentMillis - lastFrameTime < (1000 / GAME_FPS)) return;
-    lastFrameTime = currentMillis;
+    buddyUpdate();
+    if (now - lastFrameTime < (1000 / GAME_FPS)) return;
+    lastFrameTime = now;
 
     // --- Paddle Movement ---
-    int pW = (paddleMode == 1) ? 24 : 16;
+    uint8_t pW = (paddleMode == 1) ? 24 : 16;
 
-    if (readLeft()) {
+    if (btnHeld(BTN_LEFT)) {
       paddleX -= PADDLE_SPEED;
       if (paddleX < 0) paddleX = 0;
     }
-    if (readRight()) {
+    if (btnHeld(BTN_RIGHT)) {
       paddleX += PADDLE_SPEED;
-      if (paddleX > 128 - pW) paddleX = 128 - pW;
+      if (paddleX > 128 - (int16_t)pW) paddleX = (int16_t)(128 - pW);
     }
 
     const uint8_t* pSprite = (paddleMode == 1) ? custom_paddle_wide : custom_paddle;
-    drawSprite(paddleX, 7, pSprite, (uint8_t)pW, PADDLE_SPEED);
+    oledSprite(paddleX, 7, pSprite, pW, PADDLE_SPEED);
 
     // --- Power-Up Timer ---
     if (paddleMode == 1) {
       paddleTimer--;
       if (paddleTimer <= 0) {
         paddleMode = 0;
-        drawSprite(paddleX, 7, NULL, 24, 0);
-        beep(500, 40);
+        oledErase(paddleX, 7, 24);
+        soundTone(500, 40);
       }
     }
 
@@ -199,58 +182,58 @@ void loop() {
       modTick++;
       if (modTick > 2) {
         modTick = 0;
-        drawSprite(modX, (uint8_t)modPage, NULL, 8, 0);
-        modPage++;
-        if (modPage == 7) {
-          if (modX + 8 >= paddleX && modX <= paddleX + pW) {
+        oledErase(modX, (uint8_t)modRow, 8);
+        modRow++;
+        if (modRow == 7) {
+          if (modX + 8 >= paddleX && modX <= paddleX + (int16_t)pW) {
             paddleMode = 1;
             paddleTimer = 300;
             if (paddleX > 128 - 24) paddleX = 128 - 24;
-            beep(1000, 30);
-            beep(1500, 30);
-            drawSprite(paddleX - 4, 7, NULL, 32, 0);
+            soundTone(1000, 30);
+            soundTone(1500, 30);
+            oledErase((int16_t)(paddleX - 4), 7, 32);
           }
           modActive = false;
-        } else if (modPage > 7) {
+        } else if (modRow > 7) {
           modActive = false;
         } else {
-          drawSprite(modX, (uint8_t)modPage, fx_powerup, 8, 0);
+          oledSprite(modX, (uint8_t)modRow, fx_powerup, 8);
         }
       }
     }
 
-    // --- AABB Ball Physics ---
+    // --- Ball Physics ---
     ballX += ballDx;
     ballY += ballDy;
 
-    int drawX = ballX / 10;
-    int drawY = ballY / 10;
-    int ballRight = drawX + 3;
-    int ballBottom = drawY + 3;
+    int16_t drawX = (int16_t)(ballX / 10);
+    int16_t drawY = (int16_t)(ballY / 10);
+    int16_t ballRight = (int16_t)(drawX + 3);
+    int16_t ballBottom = (int16_t)(drawY + 3);
 
     // Wall Bounces
-    if (drawX <= 0) { ballDx = abs(ballDx); ballX = 10; beep(600, 3); }
-    if (ballRight >= 127) { ballDx = -abs(ballDx); ballX = 1230; beep(600, 3); }
-    if (drawY <= 9) { ballDy = abs(ballDy); ballY = 100; beep(600, 3); }
+    if (drawX <= 0)        { ballDx = (int16_t)abs(ballDx);  ballX = 10;   soundTone(600, 3); }
+    if (ballRight >= 127)  { ballDx = (int16_t)-abs(ballDx); ballX = 1230; soundTone(600, 3); }
+    if (drawY <= 9)        { ballDy = (int16_t)abs(ballDy);  ballY = 100;  soundTone(600, 3); }
 
-    // Floor (Death)
+    // Floor (Lost Life)
     if (drawY >= 60) {
       lives--;
-      beep(150, 280);
+      soundTone(150, 280);
       delay(400);
-      renderBall(oldDrawX, oldDrawY, true);
-      drawUI();
+      oledBlock(oldDrawX, oldDrawY, 4, 4, false);
+      drawHUD();
       paddleMode = 0;
 
       if (lives <= 0) {
         gameState = 4;
       } else {
-        drawSprite(paddleX, 7, NULL, 24, 0);
+        oledErase(paddleX, 7, 24);
         paddleX = 56;
-        ballX = (paddleX + 6) * 10;
+        ballX = (int16_t)((paddleX + 6) * 10);
         ballY = 510;
-        ballDx = BASE_BALL_SPEED + (level / 2);
-        ballDy = -(BASE_BALL_SPEED + (level / 2));
+        ballDx = (int16_t)(BASE_BALL_SPEED + (level / 2));
+        ballDy = (int16_t)(-ballDx);
         oldDrawX = -1;
         oldDrawY = -1;
         delay(400);
@@ -259,90 +242,92 @@ void loop() {
 
     // Paddle Bounce
     if (ballBottom >= 52 && drawY <= 54 && ballDy > 0) {
-      if (ballRight >= paddleX && drawX <= paddleX + pW) {
-        ballDy = -ballDy;
+      if (ballRight >= paddleX && drawX <= paddleX + (int16_t)pW) {
+        ballDy = (int16_t)(-ballDy);
         ballY = 480;
-        int hitPos = (drawX + 2) - (paddleX + pW / 2);
+        int16_t hitPos = (int16_t)((drawX + 2) - (paddleX + (int16_t)(pW / 2)));
         ballDx = hitPos;
         if (ballDx > 12) ballDx = 12;
         if (ballDx < -12) ballDx = -12;
         if (ballDx == 0) ballDx = (random(2) == 0) ? 4 : -4;
-        beep(800, 8);
+        soundTone(800, 8);
       }
     }
 
-    // AABB Brick Collisions
+    // Brick Collisions
     bool bouncedX = false;
     bool bouncedY = false;
 
     if (ballBottom >= 8 && drawY <= 39) {
-      for (int row = 0; row < BRICK_ROWS; row++) {
-        for (int col = 0; col < BRICK_COLS; col++) {
-          int idx = row * BRICK_COLS + col;
+      for (uint8_t row = 0; row < BRICK_ROWS; row++) {
+        for (uint8_t col = 0; col < BRICK_COLS; col++) {
+          uint8_t idx = (uint8_t)(row * BRICK_COLS + col);
           uint8_t bType = currentLevel[idx];
 
           if (bType > 0) {
-            int brickLeft = 4 + (col * 12);
-            int brickRight = brickLeft + 9;
-            int brickTop = 8 + (row * 8);
-            int brickBottom = brickTop + 7;
+            int16_t brickLeft = (int16_t)(4 + col * 12);
+            int16_t brickRight = (int16_t)(brickLeft + 9);
+            int16_t brickTop = (int16_t)(8 + row * 8);
+            int16_t brickBottom = (int16_t)(brickTop + 7);
 
             if (ballRight >= brickLeft && drawX <= brickRight &&
                 ballBottom >= brickTop && drawY <= brickBottom) {
 
-              int oldX = (oldDrawX == -1) ? drawX : oldDrawX;
-              int oldY = (oldDrawY == -1) ? drawY : oldDrawY;
+              int16_t oldX = (oldDrawX == -1) ? drawX : oldDrawX;
+              int16_t oldY = (oldDrawY == -1) ? drawY : oldDrawY;
 
               if (oldX + 3 < brickLeft || oldX > brickRight) {
-                if (!bouncedX) { ballDx = -ballDx; bouncedX = true; }
+                if (!bouncedX) { ballDx = (int16_t)(-ballDx); bouncedX = true; }
               }
               if (oldY + 3 < brickTop || oldY > brickBottom) {
-                if (!bouncedY) { ballDy = -ballDy; bouncedY = true; }
+                if (!bouncedY) { ballDy = (int16_t)(-ballDy); bouncedY = true; }
               }
               if (!bouncedX && !bouncedY) {
-                ballDx = -ballDx;
-                ballDy = -ballDy;
+                ballDx = (int16_t)(-ballDx);
+                ballDy = (int16_t)(-ballDy);
                 bouncedX = true;
                 bouncedY = true;
               }
 
               ballX += ballDx;
               ballY += ballDy;
-              drawX = ballX / 10;
-              drawY = ballY / 10;
+              drawX = (int16_t)(ballX / 10);
+              drawY = (int16_t)(ballY / 10);
 
-              beep(1500, 8);
+              soundTone(1500, 8);
 
               if (bType == 1 || bType == 4) {
                 currentLevel[idx] = 0;
                 bricksRemaining--;
                 score += BRICK_POINTS;
-                drawSprite(brickLeft - 1, (uint8_t)(row + 1), NULL, 12, 0);
-                drawUI();
+                oledErase((int16_t)(brickLeft - 1), (uint8_t)(row + 1), 12);
+                drawHUD();
 
                 if (bType == 4 && !modActive) {
                   modActive = true;
-                  modX = brickLeft + 1;
-                  modPage = row + 1;
+                  modX = (int16_t)(brickLeft + 1);
+                  modRow = (int8_t)(row + 1);
                   modTick = 0;
                 }
               } else if (bType == 2) {
                 currentLevel[idx] = 1;
                 score += (BRICK_POINTS / 2);
-                drawSprite(brickLeft, (uint8_t)(row + 1), brick_1, 10, 0);
-                drawUI();
+                oledSprite(brickLeft, (uint8_t)(row + 1), brick_1, 10);
+                drawHUD();
               }
 
               // Repair adjacent bricks
               if (col > 0 && currentLevel[idx - 1] > 0) {
-                drawSprite(4 + ((col - 1) * 12), (uint8_t)(row + 1), brickSpriteFor(currentLevel[idx - 1]), 10, 0);
+                oledSprite((int16_t)(4 + (col - 1) * 12), (uint8_t)(row + 1),
+                           brickSpriteFor(currentLevel[idx - 1]), 10);
               }
               if (col < BRICK_COLS - 1 && currentLevel[idx + 1] > 0) {
-                drawSprite(4 + ((col + 1) * 12), (uint8_t)(row + 1), brickSpriteFor(currentLevel[idx + 1]), 10, 0);
+                oledSprite((int16_t)(4 + (col + 1) * 12), (uint8_t)(row + 1),
+                           brickSpriteFor(currentLevel[idx + 1]), 10);
               }
 
               if (bricksRemaining == 0) {
-                playMelody(levelUpMelody, levelUpTempo, 4);
+                soundMelody(levelUpMelody, TAB_MELODY_LEN(levelUpMelody));
                 level++;
                 gameState = 2;
                 return;
@@ -354,8 +339,8 @@ void loop() {
     }
 
     if (gameState == 3) {
-      if (oldDrawX != -1) renderBall(oldDrawX, oldDrawY, true);
-      renderBall(drawX, drawY, false);
+      if (oldDrawX != -1) oledBlock(oldDrawX, oldDrawY, 4, 4, false);
+      oledBlock(drawX, drawY, 4, 4, true);
       oldDrawX = drawX;
       oldDrawY = drawY;
     }
@@ -365,9 +350,9 @@ void loop() {
   if (gameState == 4) {
     if (score > highScore) {
       highScore = score;
-      saveHighScore(APP_ID_BRICKBREAKER, highScore);
+      storageSaveScore(APP_ID_BRICKBREAKER, highScore);
     }
-    showGameOver(score, gameOverMelody, gameOverTempo, 4);
+    buddyGameOver(score, gameOverMelody, TAB_MELODY_LEN(gameOverMelody));
     gameState = 1;
   }
 }

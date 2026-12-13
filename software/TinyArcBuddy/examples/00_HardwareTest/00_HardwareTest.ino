@@ -5,7 +5,7 @@
  * Copyright (c) 2026 Andreas Kucher - MIT License
  *
  * Ideal for pre-flashing onto workshop ATtiny85 chips!
- * Tests: OLED display, Buzzer (turn 1P DIP switch ON!), LEFT, RIGHT, and FIRE (ADC0).
+ * Tests: OLED display, Buzzer (set DIP switch S1 to ON!), LEFT, RIGHT, and FIRE (ADC0).
  * =========================================================================================
  */
 
@@ -16,12 +16,15 @@
 // ==============================================================================
 #define OWNER_NAME  "HTL KAINDORF"
 #define BUILD_DATE  "25.04.2026"
+#define EVENT_LINE1 "WORKSHOP"
+#define EVENT_LINE2 "TINY ARC BUDDY"
 
 // ==============================================================================
 // ZONE 2: TEST ENGINE
 // ==============================================================================
-const int okMelody[] PROGMEM = { 523, 659, 784, 1047 };
-const int okTempo[]  PROGMEM = { 80,  80,  80,  220  };
+const TabNote okMelody[] PROGMEM = {
+  { NOTE_C5, 80 }, { NOTE_E5, 80 }, { NOTE_G5, 80 }, { NOTE_C6, 220 }
+};
 
 static const char kPressed[] PROGMEM = "[PRESSED]";
 static const char kOk[]      PROGMEM = "[OK]     ";
@@ -32,48 +35,46 @@ static bool rightOk = false;
 static bool fireOk = false;
 static bool donePlayed = false;
 
-static void drawBtnRow(uint8_t page, const char* lblPGM, bool down, bool ok) {
-  drawStringPGM(4, page, lblPGM);
-  drawStringPGM(52, page, down ? kPressed : (ok ? kOk : kWait));
+static void drawButtonRow(uint8_t row, const TabFlashStr* label, bool down, bool ok) {
+  oledText(4, row, label);
+  oledText(52, row, FLASH_STR(down ? kPressed : (ok ? kOk : kWait)));
 }
 
 static void drawStatus() {
-  drawBarPGM(0, PSTR("HARDWARE TEST"), true);
-  drawBtnRow(2, PSTR("LEFT : "), readLeft(),  leftOk);
-  drawBtnRow(3, PSTR("RIGHT: "), readRight(), rightOk);
-  drawBtnRow(4, PSTR("FIRE : "), readFire(),  fireOk);
+  oledBar(0, F("HARDWARE TEST"), true);
+  drawButtonRow(2, F("LEFT : "), btnRawHeld(BTN_LEFT),  leftOk);
+  drawButtonRow(3, F("RIGHT: "), btnRawHeld(BTN_RIGHT), rightOk);
+  drawButtonRow(4, F("FIRE : "), btnRawHeld(BTN_FIRE),  fireOk);
 
-  drawStringPGM(4, 5, PSTR("ADC0 : "));
-  drawInt(52, 5, (int)readFireRaw(), 3);
+  oledText(4, 5, F("ADC0 : "));
+  oledNumber(52, 5, (int16_t)btnFireAdc(), 3);
 
-  drawBarPGM(7, (leftOk && rightOk && fireOk) ? PSTR("ALL TESTS OK!")
-                                              : PSTR("PRESS ALL 3 BTNS"), false);
+  oledFooter((leftOk && rightOk && fireOk) ? F("ALL TESTS OK!")
+                                           : F("PRESS ALL 3 BTNS"));
 }
 
 void setup() {
   buddyInit();
-  tabInputInit();
-  showSplashPGM(PSTR("SELF-TEST"), 1200);
-  beep(660, 60);
-  beep(880, 60);
+  buddySplash(F("SELF-TEST"), 1200);
+  soundTone(NOTE_E5, 60);
+  soundTone(NOTE_A5, 60);
   oledClear();
   drawStatus();
 }
 
 void loop() {
-  tabInputUpdate();
-  uint8_t pressed = tabKeyPressed();
+  buddyUpdate();
 
-  if (pressed & TAB_KEY_LEFT)  { leftOk  = true; beep(600, 40);  }
-  if (pressed & TAB_KEY_RIGHT) { rightOk = true; beep(900, 40);  }
-  if (pressed & TAB_KEY_FIRE)  { fireOk  = true; beep(1200, 40); }
+  if (btnPressed(BTN_LEFT))  { leftOk  = true; soundTone(NOTE_D5, 40); }
+  if (btnPressed(BTN_RIGHT)) { rightOk = true; soundTone(NOTE_G5, 40); }
+  if (btnPressed(BTN_FIRE))  { fireOk  = true; soundTone(NOTE_C6, 40); }
 
   drawStatus();
 
   if (leftOk && rightOk && fireOk && !donePlayed) {
     donePlayed = true;
-    playMelody(okMelody, okTempo, 4);
+    soundMelody(okMelody, TAB_MELODY_LEN(okMelody));
   }
 
-  delay(40);
+  delay(30);
 }

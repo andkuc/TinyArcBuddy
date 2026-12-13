@@ -1,45 +1,56 @@
 /*
  * =========================================================================================
- * TINY ARC BUDDY - DEBOUNCED 3-BUTTON INPUT MANAGER (LEFT, RIGHT, FIRE/ADC0)
+ * TINY ARC BUDDY - 3-BUTTON INPUT MANAGER (LEFT, RIGHT, FIRE/ADC0)
  * Copyright (c) 2026 Andreas Kucher - MIT License
+ * =========================================================================================
+ * Usage in every sketch:
+ *   - buddyInit() automatically initializes the buttons.
+ *   - Call buddyUpdate() (or btnUpdate()) once per loop() iteration.
+ *   - Check buttons with simple, readable calls:
+ *       if (btnHeld(BTN_LEFT))      -> true while button is held down
+ *       if (btnPressed(BTN_FIRE))   -> true once right when pressed
+ *       if (btnClicked(BTN_FIRE))   -> true once after a short click (OK)
+ *       if (btnRepeat(BTN_RIGHT))   -> fires on press + repeats while held
+ *       if (btnBack())              -> true on FIRE long-press or LEFT+RIGHT
  * =========================================================================================
  */
 
 #ifndef TAB_INPUT_H
 #define TAB_INPUT_H
 
-#include <stdint.h>
-#include <stdbool.h>
-#include "tab_hal.h"
+#include "tab_config.h"
 
-// Button bitmasks for the non-blocking event API
-#define TAB_KEY_NONE   0x00
-#define TAB_KEY_LEFT   0x01
-#define TAB_KEY_RIGHT  0x02
-#define TAB_KEY_FIRE   0x04
+// Button identifiers (can also be combined with | if needed)
+enum TabButton : uint8_t {
+  BTN_NONE  = 0x00,
+  BTN_LEFT  = 0x01,
+  BTN_RIGHT = 0x02,
+  BTN_FIRE  = 0x04
+};
 
-// --- Raw / Legacy Direct Reads ---
-bool readLeft();
-bool readRight();
-uint16_t readFireRaw();
-bool readFire();
-void waitForFire();
-void waitForButtonsReleased();
+// Lifecycle
+void btnInit();
+void btnUpdate();
 
-// --- Non-Blocking Debounced Input Manager (k-comp LoopContract compatible) ---
-void tabInputInit();
-void tabInputUpdate();
+// Clean debounced state & event queries (no bitwise '&' required!)
+bool btnHeld(uint8_t btn);
+bool btnPressed(uint8_t btn);
+bool btnReleased(uint8_t btn);
+bool btnClicked(uint8_t btn);
+bool btnLongPressed(uint8_t btn);
+bool btnRepeat(uint8_t btn);
 
-uint8_t tabKeyDown();          // Currently held (debounced)
-uint8_t tabKeyPressed();       // Rising edge on this update
-uint8_t tabKeyReleased();      // Falling edge on this update
-uint8_t tabKeyShortClick();    // Released before TAB_LONG_PRESS_MS (clean OK action)
-uint8_t tabKeyLongPressed();   // Fired once when held >= TAB_LONG_PRESS_MS (clean BACK action)
-uint8_t tabKeyRepeat();        // Fires on press + auto-repeat while held (LEFT/RIGHT)
-bool tabKeyComboLR();          // Rising edge when LEFT + RIGHT are held together
-uint16_t tabKeyHoldMs(uint8_t keyMask); // Hold duration in ms (clamped at 65535)
+// Multi-button & navigation helpers
+bool btnComboLR();
+bool btnBack();
+uint16_t btnHoldMs(uint8_t btn);
 
-// Convenience: true on FIRE long-press OR LEFT+RIGHT combo
-bool tabKeyBack();
+// Blocking wait helpers (great for start / game-over screens)
+void btnWaitFire();
+void btnWaitRelease();
+
+// Direct hardware reads (for self-tests & diagnostics)
+bool btnRawHeld(uint8_t btn);
+uint16_t btnFireAdc();
 
 #endif // TAB_INPUT_H

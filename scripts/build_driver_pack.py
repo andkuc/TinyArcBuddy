@@ -2,7 +2,7 @@
 """
 Generates and validates the k-comp-configurator Driver Pack v3
 (kcomp-driver-pack/3 + kcomp-driver-pack-l10n/3 in en, de, sq)
-for the Tiny Arc Buddy (ATtiny85 @ 8 MHz) modular v2 library.
+for the Tiny Arc Buddy (ATtiny85 @ 8 MHz) flat C v3 library.
 
 Verifies:
   - Every declared entrypoint header and API function exists in software/TinyArcBuddy/src/
@@ -22,7 +22,7 @@ LIB_SRC_DIR = REPO_ROOT / "software" / "TinyArcBuddy" / "src"
 DEFAULT_OUT_DIR = REPO_ROOT / "dist" / "packs" / "tinyarcbuddy-avr-v1"
 
 PACK_ID = "tinyarcbuddy-avr-v1"
-PACK_VERSION = "2.0.0"
+PACK_VERSION = "3.0.0"
 SOURCE_REPO = "https://github.com/andkuc/TinyArcBuddy"
 FORBIDDEN_RE = re.compile(r"\b(?:Arduino|SPI|HTL|Kaindorf)\b", re.IGNORECASE)
 
@@ -59,7 +59,7 @@ def build_pack_core(source_ref: str) -> dict:
                     "reasonCode": "fixed_onboard_hardware",
                 },
                 "sramBytes": {"default": 0},
-                "flashBytes": {"default": 920},
+                "flashBytes": {"default": 980},
                 "mcuResources": {
                     "fixedPinsByMcu": {"attiny85": ["PB3", "PB4"]},
                     "exclusiveGroups": ["tab-i2c-bitbang"],
@@ -86,12 +86,19 @@ def build_pack_core(source_ref: str) -> dict:
                 },
                 "depends": [],
                 "api": {
-                    "macros": ["TAB_OLED_SDA", "TAB_OLED_SCL", "TAB_OLED_ADDR", "TAB_OLED_WIDTH", "TAB_OLED_HEIGHT"],
+                    "macros": [
+                        "TAB_OLED_WIDTH",
+                        "TAB_OLED_HEIGHT",
+                        "TAB_OLED_ROWS",
+                        "TAB_OLED_SDA",
+                        "TAB_OLED_SCL",
+                        "TAB_OLED_ADDR",
+                    ],
                     "functions": [
                         {
-                            "name": "tabOledInit",
-                            "sig": "void tabOledInit();",
-                            "call": "tabOledInit();",
+                            "name": "oledInit",
+                            "sig": "void oledInit();",
+                            "call": "oledInit();",
                             "phase": "init",
                             "returns": "void",
                             "params": [],
@@ -105,17 +112,153 @@ def build_pack_core(source_ref: str) -> dict:
                             "params": [],
                         },
                         {
-                            "name": "oledSetContrast",
-                            "sig": "void oledSetContrast(uint8_t contrast);",
-                            "call": "oledSetContrast(0xCF);",
+                            "name": "oledClearRow",
+                            "sig": "void oledClearRow(uint8_t row);",
+                            "call": "oledClearRow(3);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [{"name": "row", "type": "uint8_t"}],
+                        },
+                        {
+                            "name": "oledText",
+                            "sig": "uint8_t oledText(uint8_t x, uint8_t row, const char* text);",
+                            "call": "oledText(4, 2, \"HELLO!\");",
+                            "phase": "act",
+                            "returns": "uint8_t",
+                            "params": [
+                                {"name": "x", "type": "uint8_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "text", "type": "const char*"},
+                            ],
+                        },
+                        {
+                            "name": "oledTextCenter",
+                            "sig": "void oledTextCenter(uint8_t row, const char* text);",
+                            "call": "oledTextCenter(0, \"HELLO!\");",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "text", "type": "const char*"},
+                            ],
+                        },
+                        {
+                            "name": "oledBar",
+                            "sig": "void oledBar(uint8_t row, const char* text, bool inverted = true);",
+                            "call": "oledBar(0, \"MENU\", true);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "text", "type": "const char*"},
+                                {"name": "inverted", "type": "bool"},
+                            ],
+                        },
+                        {
+                            "name": "oledNumber",
+                            "sig": "uint8_t oledNumber(uint8_t x, uint8_t row, int32_t value, uint8_t clearChars = 0);",
+                            "call": "oledNumber(52, 2, score, 3);",
+                            "phase": "act",
+                            "returns": "uint8_t",
+                            "params": [
+                                {"name": "x", "type": "uint8_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "value", "type": "int32_t"},
+                                {"name": "clearChars", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledFixed",
+                            "sig": "uint8_t oledFixed(uint8_t x, uint8_t row, int32_t scaledValue, uint8_t decimals, uint8_t clearChars = 0);",
+                            "call": "oledFixed(4, 3, 314, 2);",
+                            "phase": "act",
+                            "returns": "uint8_t",
+                            "params": [
+                                {"name": "x", "type": "uint8_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "scaledValue", "type": "int32_t"},
+                                {"name": "decimals", "type": "uint8_t"},
+                                {"name": "clearChars", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledSprite",
+                            "sig": "void oledSprite(int16_t x, uint8_t row, const uint8_t* spritePGM, uint8_t width, uint8_t eraseMargin = 0);",
+                            "call": "oledSprite(60, 5, smiley, 8, 2);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "x", "type": "int16_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "spritePGM", "type": "const uint8_t*"},
+                                {"name": "width", "type": "uint8_t"},
+                                {"name": "eraseMargin", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledErase",
+                            "sig": "void oledErase(int16_t x, uint8_t row, uint8_t width);",
+                            "call": "oledErase(60, 5, 8);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "x", "type": "int16_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "width", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledProgress",
+                            "sig": "void oledProgress(uint8_t x, uint8_t row, uint8_t width, uint8_t percent);",
+                            "call": "oledProgress(4, 4, 120, 50);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "x", "type": "uint8_t"},
+                                {"name": "row", "type": "uint8_t"},
+                                {"name": "width", "type": "uint8_t"},
+                                {"name": "percent", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledFrame",
+                            "sig": "void oledFrame(uint8_t x, uint8_t topRow, uint8_t width, uint8_t rows);",
+                            "call": "oledFrame(32, 1, 64, 5);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "x", "type": "uint8_t"},
+                                {"name": "topRow", "type": "uint8_t"},
+                                {"name": "width", "type": "uint8_t"},
+                                {"name": "rows", "type": "uint8_t"},
+                            ],
+                        },
+                        {
+                            "name": "oledBlock",
+                            "sig": "void oledBlock(int16_t x, int16_t y, uint8_t width, uint8_t height, bool on);",
+                            "call": "oledBlock(62, 30, 4, 4, true);",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [
+                                {"name": "x", "type": "int16_t"},
+                                {"name": "y", "type": "int16_t"},
+                                {"name": "width", "type": "uint8_t"},
+                                {"name": "height", "type": "uint8_t"},
+                                {"name": "on", "type": "bool"},
+                            ],
+                        },
+                        {
+                            "name": "oledContrast",
+                            "sig": "void oledContrast(uint8_t contrast);",
+                            "call": "oledContrast(0xCF);",
                             "phase": "config",
                             "returns": "void",
                             "params": [{"name": "contrast", "type": "uint8_t"}],
                         },
                         {
-                            "name": "oledSetInverted",
-                            "sig": "void oledSetInverted(bool inverted);",
-                            "call": "oledSetInverted(false);",
+                            "name": "oledInvert",
+                            "sig": "void oledInvert(bool inverted);",
+                            "call": "oledInvert(false);",
                             "phase": "config",
                             "returns": "void",
                             "params": [{"name": "inverted", "type": "bool"}],
@@ -135,7 +278,7 @@ def build_pack_core(source_ref: str) -> dict:
                 "codeTemplates": {
                     "default": {
                         "includes": ["#include <TinyArcBuddy.h>"],
-                        "setup": ["buddyInit();", "drawStringCenteredPGM(3, PSTR(\"HELLO!\"));"],
+                        "setup": ["oledInit();", "oledTextCenter(3, \"HELLO!\");"],
                         "loop": [],
                     }
                 },
@@ -154,7 +297,7 @@ def build_pack_core(source_ref: str) -> dict:
                     "reasonCode": "fixed_onboard_hardware",
                 },
                 "sramBytes": {"default": 18},
-                "flashBytes": {"default": 360},
+                "flashBytes": {"default": 380},
                 "mcuResources": {
                     "fixedPinsByMcu": {"attiny85": ["PB0", "PB2", "PB5"]},
                 },
@@ -181,59 +324,92 @@ def build_pack_core(source_ref: str) -> dict:
                 ],
                 "loopContract": {
                     "required": True,
-                    "updateFn": "tabInputUpdate()",
+                    "updateFn": "btnUpdate()",
                     "maxPeriodMs": 20,
                     "blocking": False,
                     "delaySensitive": True,
                 },
                 "depends": [],
                 "api": {
-                    "macros": ["TAB_KEY_LEFT", "TAB_KEY_RIGHT", "TAB_KEY_FIRE", "TAB_FIRE_PRESS_THRESH"],
+                    "macros": ["BTN_LEFT", "BTN_RIGHT", "BTN_FIRE", "TAB_FIRE_PRESS_THRESH"],
                     "functions": [
                         {
-                            "name": "tabInputInit",
-                            "sig": "void tabInputInit();",
-                            "call": "tabInputInit();",
+                            "name": "btnInit",
+                            "sig": "void btnInit();",
+                            "call": "btnInit();",
                             "phase": "init",
                             "returns": "void",
                             "params": [],
                         },
                         {
-                            "name": "tabInputUpdate",
-                            "sig": "void tabInputUpdate();",
-                            "call": "tabInputUpdate();",
+                            "name": "btnUpdate",
+                            "sig": "void btnUpdate();",
+                            "call": "btnUpdate();",
                             "phase": "update",
                             "returns": "void",
                             "params": [],
                         },
                         {
-                            "name": "tabKeyPressed",
-                            "sig": "uint8_t tabKeyPressed();",
-                            "call": "uint8_t p = tabKeyPressed();",
+                            "name": "btnHeld",
+                            "sig": "bool btnHeld(uint8_t btn);",
+                            "call": "if (btnHeld(BTN_LEFT)) {}",
                             "phase": "read",
-                            "returns": "uint8_t",
-                            "params": [],
+                            "returns": "bool",
+                            "params": [{"name": "btn", "type": "uint8_t"}],
                         },
                         {
-                            "name": "tabKeyShortClick",
-                            "sig": "uint8_t tabKeyShortClick();",
-                            "call": "uint8_t c = tabKeyShortClick();",
+                            "name": "btnPressed",
+                            "sig": "bool btnPressed(uint8_t btn);",
+                            "call": "if (btnPressed(BTN_FIRE)) {}",
                             "phase": "read",
-                            "returns": "uint8_t",
-                            "params": [],
+                            "returns": "bool",
+                            "params": [{"name": "btn", "type": "uint8_t"}],
                         },
                         {
-                            "name": "tabKeyBack",
-                            "sig": "bool tabKeyBack();",
-                            "call": "bool back = tabKeyBack();",
+                            "name": "btnClicked",
+                            "sig": "bool btnClicked(uint8_t btn);",
+                            "call": "if (btnClicked(BTN_FIRE)) {}",
+                            "phase": "read",
+                            "returns": "bool",
+                            "params": [{"name": "btn", "type": "uint8_t"}],
+                        },
+                        {
+                            "name": "btnLongPressed",
+                            "sig": "bool btnLongPressed(uint8_t btn);",
+                            "call": "if (btnLongPressed(BTN_FIRE)) {}",
+                            "phase": "read",
+                            "returns": "bool",
+                            "params": [{"name": "btn", "type": "uint8_t"}],
+                        },
+                        {
+                            "name": "btnRepeat",
+                            "sig": "bool btnRepeat(uint8_t btn);",
+                            "call": "if (btnRepeat(BTN_RIGHT)) {}",
+                            "phase": "read",
+                            "returns": "bool",
+                            "params": [{"name": "btn", "type": "uint8_t"}],
+                        },
+                        {
+                            "name": "btnBack",
+                            "sig": "bool btnBack();",
+                            "call": "if (btnBack()) {}",
                             "phase": "read",
                             "returns": "bool",
                             "params": [],
                         },
                         {
-                            "name": "readFireRaw",
-                            "sig": "uint16_t readFireRaw();",
-                            "call": "uint16_t adc = readFireRaw();",
+                            "name": "btnWaitFire",
+                            "sig": "void btnWaitFire();",
+                            "call": "btnWaitFire();",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [],
+                            "blocking": True,
+                        },
+                        {
+                            "name": "btnFireAdc",
+                            "sig": "uint16_t btnFireAdc();",
+                            "call": "uint16_t adc = btnFireAdc();",
                             "phase": "read",
                             "returns": "uint16_t",
                             "params": [],
@@ -243,11 +419,11 @@ def build_pack_core(source_ref: str) -> dict:
                 "codeTemplates": {
                     "default": {
                         "includes": ["#include <TinyArcBuddy.h>"],
-                        "setup": ["buddyInit();", "tabInputInit();"],
+                        "setup": ["btnInit();"],
                         "loop": [
-                            "tabInputUpdate();",
-                            "if (tabKeyShortClick() & TAB_KEY_FIRE) {",
-                            "  tabSfxOk();",
+                            "btnUpdate();",
+                            "if (btnClicked(BTN_FIRE)) {",
+                            "  // Action on FIRE click",
                             "}",
                         ],
                     }
@@ -267,7 +443,7 @@ def build_pack_core(source_ref: str) -> dict:
                     "reasonCode": "fixed_onboard_hardware",
                 },
                 "sramBytes": {"default": 1},
-                "flashBytes": {"default": 210},
+                "flashBytes": {"default": 220},
                 "mcuResources": {
                     "dips": [1],
                     "fixedPinsByMcu": {"attiny85": ["PB1"]},
@@ -289,45 +465,90 @@ def build_pack_core(source_ref: str) -> dict:
                 },
                 "depends": [],
                 "api": {
-                    "macros": ["TAB_BUZZER", "TAB_AUDIO_DEFAULT_ON"],
+                    "macros": [
+                        "TAB_BUZZER",
+                        "NOTE_C4",
+                        "NOTE_D4",
+                        "NOTE_E4",
+                        "NOTE_G4",
+                        "NOTE_A4",
+                        "NOTE_C5",
+                        "NOTE_PAUSE",
+                        "TAB_MELODY_LEN",
+                    ],
                     "functions": [
                         {
-                            "name": "tabAudioInit",
-                            "sig": "void tabAudioInit();",
-                            "call": "tabAudioInit();",
+                            "name": "soundInit",
+                            "sig": "void soundInit();",
+                            "call": "soundInit();",
                             "phase": "init",
                             "returns": "void",
                             "params": [],
                         },
                         {
-                            "name": "beep",
-                            "sig": "void beep(int freq, int durationMs);",
-                            "call": "beep(880, 60);",
+                            "name": "soundTone",
+                            "sig": "void soundTone(uint16_t freqHz, uint16_t durationMs);",
+                            "call": "soundTone(NOTE_C5, 100);",
                             "phase": "act",
                             "returns": "void",
                             "params": [
-                                {"name": "freq", "type": "int"},
-                                {"name": "durationMs", "type": "int"},
+                                {"name": "freqHz", "type": "uint16_t"},
+                                {"name": "durationMs", "type": "uint16_t"},
                             ],
                             "blocking": True,
                         },
                         {
-                            "name": "playMelody",
-                            "sig": "void playMelody(const int* notesPGM, const int* durationsPGM, uint8_t length);",
-                            "call": "playMelody(notes, tempo, 4);",
+                            "name": "soundMelody",
+                            "sig": "void soundMelody(const TabNote* notesPGM, uint8_t length);",
+                            "call": "soundMelody(myMelody, TAB_MELODY_LEN(myMelody));",
                             "phase": "act",
                             "returns": "void",
                             "params": [
-                                {"name": "notesPGM", "type": "const int*"},
-                                {"name": "durationsPGM", "type": "const int*"},
+                                {"name": "notesPGM", "type": "const TabNote*"},
                                 {"name": "length", "type": "uint8_t"},
                             ],
                             "blocking": True,
                         },
                         {
-                            "name": "tabAudioSetMuted",
-                            "sig": "void tabAudioSetMuted(bool muted);",
-                            "call": "tabAudioSetMuted(false);",
+                            "name": "soundClick",
+                            "sig": "void soundClick();",
+                            "call": "soundClick();",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [],
+                            "blocking": True,
+                        },
+                        {
+                            "name": "soundOk",
+                            "sig": "void soundOk();",
+                            "call": "soundOk();",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [],
+                            "blocking": True,
+                        },
+                        {
+                            "name": "soundBack",
+                            "sig": "void soundBack();",
+                            "call": "soundBack();",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [],
+                            "blocking": True,
+                        },
+                        {
+                            "name": "soundError",
+                            "sig": "void soundError();",
+                            "call": "soundError();",
+                            "phase": "act",
+                            "returns": "void",
+                            "params": [],
+                            "blocking": True,
+                        },
+                        {
+                            "name": "soundMute",
+                            "sig": "void soundMute(bool muted);",
+                            "call": "soundMute(false);",
                             "phase": "config",
                             "returns": "void",
                             "params": [{"name": "muted", "type": "bool"}],
@@ -337,7 +558,7 @@ def build_pack_core(source_ref: str) -> dict:
                 "codeTemplates": {
                     "default": {
                         "includes": ["#include <TinyArcBuddy.h>"],
-                        "setup": ["buddyInit();", "beep(880, 80);"],
+                        "setup": ["soundInit();", "soundTone(NOTE_C5, 100);"],
                         "loop": [],
                     }
                 },
@@ -367,39 +588,45 @@ def build_pack_core(source_ref: str) -> dict:
                 },
                 "depends": [],
                 "api": {
-                    "macros": ["APP_ID_BRICKBREAKER", "APP_ID_SPACEINVADERS", "APP_ID_TETRIS", "APP_ID_SNAKE"],
+                    "macros": [
+                        "APP_ID_BRICKBREAKER",
+                        "APP_ID_SPACEINVADERS",
+                        "APP_ID_TETRIS",
+                        "APP_ID_SNAKE",
+                        "APP_ID_CUSTOM",
+                    ],
                     "functions": [
                         {
-                            "name": "loadHighScore",
-                            "sig": "int loadHighScore(uint8_t appId);",
-                            "call": "int hi = loadHighScore(APP_ID_SNAKE);",
+                            "name": "storageLoadScore",
+                            "sig": "int16_t storageLoadScore(uint8_t appId);",
+                            "call": "int16_t hi = storageLoadScore(APP_ID_CUSTOM);",
                             "phase": "read",
-                            "returns": "int",
+                            "returns": "int16_t",
                             "params": [{"name": "appId", "type": "uint8_t"}],
                         },
                         {
-                            "name": "saveHighScore",
-                            "sig": "void saveHighScore(uint8_t appId, int score);",
-                            "call": "saveHighScore(APP_ID_SNAKE, score);",
+                            "name": "storageSaveScore",
+                            "sig": "void storageSaveScore(uint8_t appId, int16_t score);",
+                            "call": "storageSaveScore(APP_ID_CUSTOM, score);",
                             "phase": "act",
                             "returns": "void",
                             "params": [
                                 {"name": "appId", "type": "uint8_t"},
-                                {"name": "score", "type": "int"},
+                                {"name": "score", "type": "int16_t"},
                             ],
                         },
                         {
-                            "name": "tabLoadSettings",
-                            "sig": "bool tabLoadSettings(TabSettings* out);",
-                            "call": "tabLoadSettings(&cfg);",
+                            "name": "storageLoadSettings",
+                            "sig": "bool storageLoadSettings(TabSettings* out);",
+                            "call": "storageLoadSettings(&cfg);",
                             "phase": "read",
                             "returns": "bool",
                             "params": [{"name": "out", "type": "TabSettings*"}],
                         },
                         {
-                            "name": "tabSaveSettings",
-                            "sig": "void tabSaveSettings(const TabSettings* settings);",
-                            "call": "tabSaveSettings(&cfg);",
+                            "name": "storageSaveSettings",
+                            "sig": "void storageSaveSettings(const TabSettings* settings);",
+                            "call": "storageSaveSettings(&cfg);",
                             "phase": "act",
                             "returns": "void",
                             "params": [{"name": "settings", "type": "const TabSettings*"}],
@@ -409,8 +636,8 @@ def build_pack_core(source_ref: str) -> dict:
                 "codeTemplates": {
                     "default": {
                         "includes": ["#include <TinyArcBuddy.h>"],
-                        "globals": ["int highScore = 0;"],
-                        "setup": ["highScore = loadHighScore(APP_ID_SNAKE);"],
+                        "globals": ["int16_t highScore = 0;"],
+                        "setup": ["highScore = storageLoadScore(APP_ID_CUSTOM);"],
                         "loop": [],
                     }
                 },
@@ -423,87 +650,118 @@ def build_l10n(locale: str) -> dict:
     if locale == "en":
         drivers = {
             "tab_oled": {
-                "title": "0.96\" SSD1306 OLED (Bufferless)",
-                "summary": "O(1)-RAM bit-banged I2C SSD1306 driver on PB3 (SDA) and PB4 (SCL) with ACK bus release for 3V CR2032 operation.",
-                "cardinalityNote": "Fixed to the single onboard 128x64 OLED display.",
+                "title": "0.96\" OLED Display (128x64)",
+                "summary": "Draws text, numbers, sprites, frames, blocks, and progress bars directly onto 8 rows (0..7) without needing screen RAM.",
+                "cardinalityNote": "Fixed to the onboard 128x64 OLED display on PB3 (SDA) and PB4 (SCL).",
                 "apiDocs": {
-                    "tabOledInit": {"desc": "Initializes the SSD1306 controller in page addressing mode and clears the screen."},
-                    "oledClear": {"desc": "Clears all 8 horizontal display pages (128x64 pixels)."},
-                    "oledSetContrast": {"desc": "Sets the OLED segment current contrast (0x00..0xFF)."},
-                    "oledSetInverted": {"desc": "Toggles hardware display inversion without redrawing pixels."},
-                    "oledShake": {"desc": "Performs a short vertical display offset shake effect."},
+                    "oledInit": {"desc": "Starts the OLED display and clears the screen."},
+                    "oledClear": {"desc": "Erases the entire screen (all 8 rows)."},
+                    "oledClearRow": {"desc": "Erases one full text row (0..7)."},
+                    "oledText": {"desc": "Writes text at pixel column x (0..127) and row (0..7); accepts \"TEXT\" or F(\"TEXT\")."},
+                    "oledTextCenter": {"desc": "Writes centered text on the given row (0..7)."},
+                    "oledBar": {"desc": "Draws a full-width centered banner bar (inverted = white bar with black text)."},
+                    "oledNumber": {"desc": "Displays an integer; optional clearChars erases leftover digits on the right."},
+                    "oledFixed": {"desc": "Displays a scaled integer as a decimal number (e.g. 314 with 2 decimals -> 3.14)."},
+                    "oledSprite": {"desc": "Draws an 8-pixel-tall PROGMEM sprite; optional eraseMargin clears movement trails."},
+                    "oledErase": {"desc": "Clears a horizontal area of the given pixel width on one row."},
+                    "oledProgress": {"desc": "Draws a framed progress bar (0..100%) on one row."},
+                    "oledFrame": {"desc": "Draws a rectangular border box spanning one or more rows."},
+                    "oledBlock": {"desc": "Draws or erases a filled rectangle (1..8 px tall) at any pixel y (0..63)."},
+                    "oledContrast": {"desc": "Sets display brightness (0..255)."},
+                    "oledInvert": {"desc": "Swaps black and white pixels across the whole screen."},
+                    "oledShake": {"desc": "Plays a short screen-shake effect (great for game hits)."},
                 },
                 "pitfalls": [
                     {
                         "id": "oled-no-framebuffer",
                         "severity": "warning",
                         "category": "memory",
-                        "text": "The ATtiny85 has only 512 bytes of SRAM, so there is no 1 KB framebuffer. Draw directly to pages 0..7 and keep static text in PROGMEM.",
+                        "text": "The chip only has 512 bytes of RAM, so there is no full-screen image buffer. Draw directly into rows 0..7 and wrap fixed text in F(\"TEXT\") in larger apps.",
                     },
                     {
-                        "id": "oled-pinout",
-                        "severity": "critical",
-                        "category": "wiring",
-                        "text": "The Rev. 1.1 PCB uses the GND-VCC-SCL-SDA OLED header layout on PB4 (SCL) and PB3 (SDA).",
+                        "id": "oled-leftover-digits",
+                        "severity": "tip",
+                        "category": "memory",
+                        "text": "When overwriting a longer number like 100 with 9, the trailing zeros stay on screen unless you pass clearChars to oledNumber(x, row, value, 2) or clear the row.",
                     },
                 ],
             },
             "tab_input": {
-                "title": "3-Button Input Manager (LEFT, RIGHT, FIRE)",
-                "summary": "Non-blocking debounced button manager with hysteresis ADC0 detection for the shared RESET/FIRE pin, short-click, long-press, auto-repeat, and L+R combo.",
+                "title": "3 Buttons (LEFT, RIGHT, FIRE)",
+                "summary": "Reads all three game buttons cleanly and detects held buttons, single presses, short clicks, long presses, auto-repeat, and LEFT+RIGHT.",
                 "cardinalityNote": "Fixed to PB0 (LEFT), PB2 (RIGHT), and PB5/ADC0 (FIRE).",
-                "loopHint": "Call tabInputUpdate() regularly inside loop() (<= 20 ms) without long blocking delays.",
+                "loopHint": "Call btnUpdate() regularly inside loop() (about <= 20 ms) without long delay() pauses.",
                 "apiDocs": {
-                    "tabInputInit": {"desc": "Initializes debounce state and ignores buttons held during startup."},
-                    "tabInputUpdate": {"desc": "Samples all 3 buttons and updates press, release, click, long-press, repeat, and combo flags."},
-                    "tabKeyPressed": {"desc": "Returns bitmask of buttons pressed on the current update tick."},
-                    "tabKeyShortClick": {"desc": "Returns bitmask of buttons released before the long-press threshold."},
-                    "tabKeyBack": {"desc": "Returns true on FIRE long-press or simultaneous LEFT+RIGHT combo."},
-                    "readFireRaw": {"desc": "Reads the raw 10-bit ADC0 value (~1023 idle, ~892 pressed via 10k/68k divider)."},
+                    "btnInit": {"desc": "Prepares all 3 buttons and ignores any button already held at startup."},
+                    "btnUpdate": {"desc": "Reads all 3 buttons and updates held, press, click, long-press, and repeat states."},
+                    "btnHeld": {"desc": "Returns true as long as the chosen button (BTN_LEFT, BTN_RIGHT, BTN_FIRE) is held down."},
+                    "btnPressed": {"desc": "Returns true once in the exact moment the button is pressed."},
+                    "btnClicked": {"desc": "Returns true once after a short click (ideal for OK / confirm)."},
+                    "btnLongPressed": {"desc": "Returns true once when a button is held longer than half a second."},
+                    "btnRepeat": {"desc": "Fires on press and repeats while held (ideal for menus and changing numbers)."},
+                    "btnBack": {"desc": "Returns true on a long FIRE hold or when LEFT and RIGHT are pressed together."},
+                    "btnWaitFire": {"desc": "Waits with a short beep until FIRE is pressed and released."},
+                    "btnFireAdc": {"desc": "Reads the raw voltage value on FIRE (~1023 idle, ~892 pressed; useful for testing)."},
                 },
                 "pitfalls": [
                     {
-                        "id": "fire-reset-divider",
+                        "id": "buttons-missing-update",
                         "severity": "critical",
-                        "category": "physics",
-                        "text": "PB5 is shared with the hardware RESET pin. Never pull PB5 straight to GND; the 10k/68k voltage divider keeps it safely above the reset threshold.",
-                    }
+                        "category": "timing",
+                        "text": "If btnUpdate() is missing from loop() or delayed by long delay() pauses, btnPressed(), btnClicked(), and btnLongPressed() will miss inputs or feel sluggish.",
+                    },
+                    {
+                        "id": "buttons-edge-vs-held",
+                        "severity": "tip",
+                        "category": "timing",
+                        "text": "btnPressed() and btnClicked() are only true for a single loop() pass (great for counting or jumping). Use btnHeld() for smooth continuous movement.",
+                    },
                 ],
             },
             "tab_audio": {
-                "title": "Passive Buzzer Audio (PB1 / DIP S1)",
-                "summary": "Compact square-wave tone and PROGMEM melody player on PB1 with software mute support.",
-                "cardinalityNote": "Fixed to the onboard passive buzzer behind isolation switch S1.",
+                "title": "Passive Buzzer (Mini Speaker)",
+                "summary": "Plays retro sound effects, tones using musical NOTE_* names, and compact melodies on PB1 behind mute switch S1.",
+                "cardinalityNote": "Fixed to the onboard passive buzzer on PB1 behind DIP switch S1.",
                 "apiDocs": {
-                    "tabAudioInit": {"desc": "Configures PB1 as output in safe LOW state."},
-                    "beep": {"desc": "Plays a blocking square-wave tone at the given frequency (Hz) and duration (ms)."},
-                    "playMelody": {"desc": "Plays a sequence of PROGMEM frequencies and durations."},
-                    "tabAudioSetMuted": {"desc": "Enables or disables software audio muting."},
+                    "soundInit": {"desc": "Prepares the buzzer pin PB1 in a quiet, safe state."},
+                    "soundTone": {"desc": "Plays a tone at the given frequency or NOTE_* constant for durationMs milliseconds."},
+                    "soundMelody": {"desc": "Plays a PROGMEM array of TabNote { note, ms } entries."},
+                    "soundClick": {"desc": "Plays a very short menu tick sound."},
+                    "soundOk": {"desc": "Plays a friendly confirmation beep."},
+                    "soundBack": {"desc": "Plays a lower back/cancel beep."},
+                    "soundError": {"desc": "Plays a deep error tone."},
+                    "soundMute": {"desc": "Mutes or unmutes all sound output in software."},
                 },
                 "pitfalls": [
                     {
                         "id": "buzzer-dip-s1-isp",
                         "severity": "critical",
                         "category": "wiring",
-                        "text": "Switch DIP S1 to OFF before flashing via ICSP so the passive buzzer does not load MISO (PB1). Switch S1 back to ON for sound.",
-                    }
+                        "text": "Switch DIP S1 to OFF before flashing via USBasp so the buzzer does not disturb programming. Switch S1 back to ON afterwards or the buzzer stays silent.",
+                    },
+                    {
+                        "id": "buzzer-blocking-tone",
+                        "severity": "warning",
+                        "category": "timing",
+                        "text": "soundTone() and soundMelody() pause the sketch while playing. Keep in-game effects short (10..40 ms) so motion and buttons stay responsive.",
+                    },
                 ],
             },
             "tab_storage": {
-                "title": "EEPROM Highscore & Settings Storage",
-                "summary": "App-ID tagged high score persistence and CRC-checked board settings inside the ATtiny85's 512-byte internal EEPROM.",
+                "title": "Permanent EEPROM Storage (512 B)",
+                "summary": "Saves App-ID tagged high scores and settings inside the chip's 512-byte permanent memory so data survives battery swaps.",
                 "apiDocs": {
-                    "loadHighScore": {"desc": "Loads the stored high score if the magic byte and appId match; returns 0 otherwise."},
-                    "saveHighScore": {"desc": "Updates the EEPROM high score using wear-reducing eeprom_update calls."},
-                    "tabLoadSettings": {"desc": "Loads versioned settings from EEPROM or fills defaults if invalid."},
-                    "tabSaveSettings": {"desc": "Persists versioned settings with XOR checksum to EEPROM."},
+                    "storageLoadScore": {"desc": "Loads the saved high score for the given App ID, or returns 0 if none is stored yet."},
+                    "storageSaveScore": {"desc": "Saves a high score (0..9999) for the given App ID without wearing out unchanged bytes."},
+                    "storageLoadSettings": {"desc": "Loads saved device settings or fills default values if none are stored yet."},
+                    "storageSaveSettings": {"desc": "Saves device settings with an integrity check into EEPROM."},
                 },
                 "pitfalls": [
                     {
                         "id": "eeprom-wear",
                         "severity": "tip",
                         "category": "memory",
-                        "text": "Save high scores only on Game Over or settings change, never on every loop tick, to preserve EEPROM write endurance.",
+                        "text": "Permanent memory supports a finite number of writes. Save high scores only on Game Over or a new record, never on every loop() pass.",
                     }
                 ],
             },
@@ -511,87 +769,118 @@ def build_l10n(locale: str) -> dict:
     elif locale == "de":
         drivers = {
             "tab_oled": {
-                "title": "0,96\" SSD1306 OLED (Pufferlos)",
-                "summary": "Pufferloser I2C-Bitbang-Treiber für das 128x64-OLED an PB3 (SDA) und PB4 (SCL) mit sauberem ACK-Hi-Z für 3V-CR2032-Betrieb.",
-                "cardinalityNote": "Fest an das einzelne Onboard-OLED-Display gebunden.",
+                "title": "0,96\" OLED-Display (128x64)",
+                "summary": "Zeichnet Texte, Zahlen, Figuren, Rahmen, Blöcke und Fortschrittsbalken direkt in 8 Zeilen (0..7) ohne Bildspeicher im RAM.",
+                "cardinalityNote": "Fest mit dem Onboard-OLED (128x64) an PB3 (SDA) und PB4 (SCL) verbunden.",
                 "apiDocs": {
-                    "tabOledInit": {"desc": "Initialisiert den SSD1306 im Page-Addressing-Modus und löscht den Bildschirm."},
-                    "oledClear": {"desc": "Löscht alle 8 horizontalen Display-Seiten (128x64 Pixel)."},
-                    "oledSetContrast": {"desc": "Stellt den OLED-Kontrast (0x00..0xFF) ein."},
-                    "oledSetInverted": {"desc": "Invertiert die Anzeige per Hardware ohne Neuzeichnen."},
-                    "oledShake": {"desc": "Erzeugt einen kurzen vertikalen Display-Shake-Effekt."},
+                    "oledInit": {"desc": "Startet das OLED-Display und löscht den Bildschirm."},
+                    "oledClear": {"desc": "Löscht den gesamten Bildschirm (alle 8 Zeilen)."},
+                    "oledClearRow": {"desc": "Löscht eine komplette Textzeile (0..7)."},
+                    "oledText": {"desc": "Schreibt Text ab Spalte x (0..127) in Zeile row (0..7); akzeptiert \"TEXT\" oder F(\"TEXT\")."},
+                    "oledTextCenter": {"desc": "Schreibt Text zentriert in die gewählte Zeile (0..7)."},
+                    "oledBar": {"desc": "Zeichnet einen zentrierten Balken über die ganze Breite (inverted = weißer Balken mit schwarzem Text)."},
+                    "oledNumber": {"desc": "Zeigt eine ganze Zahl an; optional löscht clearChars alte Ziffern rechts dahinter."},
+                    "oledFixed": {"desc": "Zeigt eine skalierte Zahl mit Komma an (z. B. 314 mit 2 Nachkommastellen -> 3.14)."},
+                    "oledSprite": {"desc": "Zeichnet eine 8 Pixel hohe Figur aus dem PROGMEM; eraseMargin löscht Spuren beim Bewegen."},
+                    "oledErase": {"desc": "Löscht einen rechteckigen Bereich mit der angegebenen Breite in einer Zeile."},
+                    "oledProgress": {"desc": "Zeichnet einen gerahmten Fortschrittsbalken (0..100 %) in einer Zeile."},
+                    "oledFrame": {"desc": "Zeichnet einen rechteckigen Rahmen über eine oder mehrere Zeilen."},
+                    "oledBlock": {"desc": "Zeichnet oder löscht ein ausgefülltes Rechteck (1..8 px hoch) an beliebiger Position y (0..63)."},
+                    "oledContrast": {"desc": "Stellt die Helligkeit des Displays ein (0..255)."},
+                    "oledInvert": {"desc": "Vertauscht Schwarz und Weiß auf dem gesamten Bildschirm."},
+                    "oledShake": {"desc": "Lässt den Bildschirm kurz wackeln (ideal bei Treffern im Spiel)."},
                 },
                 "pitfalls": [
                     {
                         "id": "oled-no-framebuffer",
                         "severity": "warning",
                         "category": "memory",
-                        "text": "Der ATtiny85 hat nur 512 Byte SRAM und keinen 1-KB-Framebuffer. Direkt in Pages 0..7 zeichnen und konstante Texte im PROGMEM ablegen.",
+                        "text": "Der Chip hat nur 512 Byte RAM und keinen großen Bildspeicher. Zeichne direkt in Zeilen 0..7 und schreibe feste Texte in größeren Programmen mit F(\"TEXT\").",
                     },
                     {
-                        "id": "oled-pinout",
-                        "severity": "critical",
-                        "category": "wiring",
-                        "text": "Die Rev.-1.1-Platine nutzt die Pinbelegung GND-VCC-SCL-SDA an PB4 (SCL) und PB3 (SDA).",
+                        "id": "oled-leftover-digits",
+                        "severity": "tip",
+                        "category": "memory",
+                        "text": "Wenn du eine längere Zahl wie 100 mit 9 überschreibst, bleiben alte Nullen stehen. Nutze clearChars bei oledNumber(x, row, wert, 2) oder lösche vorher die Zeile.",
                     },
                 ],
             },
             "tab_input": {
-                "title": "3-Tasten-Eingabemanager (LEFT, RIGHT, FIRE)",
-                "summary": "Nicht-blockierende Entprellung mit ADC0-Hysterese für den RESET/FIRE-Pin, Kurzklick, Langdruck, Auto-Repeat und L+R-Kombination.",
-                "cardinalityNote": "Fest an PB0 (LEFT), PB2 (RIGHT) und PB5/ADC0 (FIRE) gebunden.",
-                "loopHint": "tabInputUpdate() regelmäßig in loop() (<= 20 ms) ohne lange blockierende Pausen aufrufen.",
+                "title": "3 Taster (LEFT, RIGHT, FIRE)",
+                "summary": "Liest die drei Tasten sauber ein und erkennt Halten, einzelnes Drücken, Kurzklick, Langdruck, automatisches Weiterzählen und LEFT+RIGHT.",
+                "cardinalityNote": "Fest mit PB0 (LEFT), PB2 (RIGHT) und PB5/ADC0 (FIRE) verbunden.",
+                "loopHint": "btnUpdate() regelmäßig in loop() (etwa <= 20 ms) ohne lange delay()-Pausen aufrufen.",
                 "apiDocs": {
-                    "tabInputInit": {"desc": "Initialisiert den Entprellzustand und ignoriert beim Start gehaltene Tasten."},
-                    "tabInputUpdate": {"desc": "Liest alle 3 Tasten ein und aktualisiert Flanken-, Klick-, Langdruck-, Repeat- und Kombo-Flags."},
-                    "tabKeyPressed": {"desc": "Liefert die Bitmaske der im aktuellen Takt neu gedrückten Tasten."},
-                    "tabKeyShortClick": {"desc": "Liefert die Bitmaske kurz geklickter Tasten (vor Langdruck-Schwelle losgelassen)."},
-                    "tabKeyBack": {"desc": "Liefert true bei langem Druck auf FIRE oder gleichzeitigem LEFT+RIGHT."},
-                    "readFireRaw": {"desc": "Liest den 10-Bit-Rohwert an ADC0 (~1023 unbetätigt, ~892 gedrückt über 10k/68k-Teiler)."},
+                    "btnInit": {"desc": "Bereitet alle 3 Taster vor und ignoriert Tasten, die beim Einschalten schon gedrückt sind."},
+                    "btnUpdate": {"desc": "Liest alle 3 Taster neu ein und aktualisiert Halten, Drücken, Klick, Langdruck und Repeat."},
+                    "btnHeld": {"desc": "Gibt true zurück, solange die gewählte Taste (BTN_LEFT, BTN_RIGHT, BTN_FIRE) gedrückt bleibt."},
+                    "btnPressed": {"desc": "Gibt genau einmal true zurück, in dem Moment, in dem die Taste gedrückt wird."},
+                    "btnClicked": {"desc": "Gibt einmal true zurück nach einem kurzen Klick (ideal für OK / Bestätigen)."},
+                    "btnLongPressed": {"desc": "Gibt einmal true zurück, wenn eine Taste länger als eine halbe Sekunde gehalten wird."},
+                    "btnRepeat": {"desc": "Löst beim Drücken aus und wiederholt sich beim Gedrückthalten (ideal für Menüs und Zahlen)."},
+                    "btnBack": {"desc": "Gibt true zurück bei langem Druck auf FIRE oder wenn LEFT und RIGHT gleichzeitig gedrückt werden."},
+                    "btnWaitFire": {"desc": "Wartet mit kurzem Bestätigungston, bis FIRE einmal gedrückt und wieder losgelassen wurde."},
+                    "btnFireAdc": {"desc": "Liest den Spannungswert am FIRE-Pin (ca. 1023 ungedrückt, ca. 892 gedrückt – nützlich zum Testen)."},
                 },
                 "pitfalls": [
                     {
-                        "id": "fire-reset-divider",
+                        "id": "buttons-missing-update",
                         "severity": "critical",
-                        "category": "physics",
-                        "text": "PB5 teilt sich den Pin mit RESET. PB5 niemals direkt nach GND ziehen; der 10k/68k-Spannungsteiler hält den Pegel sicher über der Reset-Schwelle.",
-                    }
+                        "category": "timing",
+                        "text": "Wenn btnUpdate() in loop() fehlt oder durch lange delay()-Pausen verzögert wird, reagieren btnPressed(), btnClicked() und btnLongPressed() gar nicht oder nur träge.",
+                    },
+                    {
+                        "id": "buttons-edge-vs-held",
+                        "severity": "tip",
+                        "category": "timing",
+                        "text": "btnPressed() und btnClicked() sind nur für einen einzigen loop()-Durchlauf true (ideal zum Zählen oder Springen). Für flüssiges Bewegen nutze btnHeld().",
+                    },
                 ],
             },
             "tab_audio": {
-                "title": "Passiver Buzzer (PB1 / DIP S1)",
-                "summary": "Kompakter Rechteckton- und PROGMEM-Melodie-Player an PB1 mit Software-Stummschaltung.",
-                "cardinalityNote": "Fest an den Onboard-Buzzer hinter dem Trennschalter S1 gebunden.",
+                "title": "Passiver Buzzer (Mini-Lautsprecher)",
+                "summary": "Spielt Retro-Soundeffekte, Töne mit musikalischen NOTE_*-Namen und kompakte Melodien über PB1 hinter dem Stumm-Schalter S1.",
+                "cardinalityNote": "Fest mit dem Onboard-Buzzer an PB1 hinter dem DIP-Schalter S1 verbunden.",
                 "apiDocs": {
-                    "tabAudioInit": {"desc": "Konfiguriert PB1 als Ausgang im sicheren LOW-Zustand."},
-                    "beep": {"desc": "Spielt einen blockierenden Rechteckton mit Frequenz (Hz) und Dauer (ms)."},
-                    "playMelody": {"desc": "Spielt eine Noten- und Dauer-Sequenz direkt aus dem PROGMEM."},
-                    "tabAudioSetMuted": {"desc": "Schaltet die Software-Stummschaltung ein oder aus."},
+                    "soundInit": {"desc": "Bereitet den Buzzer-Anschluss PB1 in einem ruhigen, sicheren Zustand vor."},
+                    "soundTone": {"desc": "Spielt einen Ton mit der angegebenen Frequenz oder NOTE_*-Konstante für durationMs Millisekunden."},
+                    "soundMelody": {"desc": "Spielt eine Melodie aus TabNote { Note, Dauer }-Einträgen direkt aus dem PROGMEM."},
+                    "soundClick": {"desc": "Spielt ein sehr kurzes Menü-Klicken."},
+                    "soundOk": {"desc": "Spielt einen kurzen Bestätigungston."},
+                    "soundBack": {"desc": "Spielt einen tieferen Zurück-Ton."},
+                    "soundError": {"desc": "Spielt einen tiefen Fehler-Ton."},
+                    "soundMute": {"desc": "Schaltet alle Töne per Software stumm oder wieder ein."},
                 },
                 "pitfalls": [
                     {
                         "id": "buzzer-dip-s1-isp",
                         "severity": "critical",
                         "category": "wiring",
-                        "text": "DIP-Schalter S1 vor dem Flashen über ICSP auf OFF stellen, damit der Buzzer MISO (PB1) nicht belastet. Danach wieder auf ON stellen.",
-                    }
+                        "text": "Stelle DIP-Schalter S1 vor dem Flashen über USBasp auf OFF, damit der Buzzer die Übertragung nicht stört. Danach wieder auf ON stellen – sonst bleibt er stumm.",
+                    },
+                    {
+                        "id": "buzzer-blocking-tone",
+                        "severity": "warning",
+                        "category": "timing",
+                        "text": "soundTone() und soundMelody() pausieren das Programm, solange der Ton läuft. Halte Spiel-Effekte kurz (10..40 ms), damit alles flüssig bleibt.",
+                    },
                 ],
             },
             "tab_storage": {
-                "title": "EEPROM Highscore- & Einstellungs-Speicher",
-                "summary": "App-ID-markierte Highscores und CRC-gesicherte Geräteeinstellungen im 512-Byte-EEPROM des ATtiny85.",
+                "title": "Dauerspeicher EEPROM (512 B)",
+                "summary": "Speichert Highscores mit App-ID und Einstellungen im 512-Byte-Dauerspeicher des Chips – bleibt auch beim Batteriewechsel erhalten.",
                 "apiDocs": {
-                    "loadHighScore": {"desc": "Lädt den gespeicherten Highscore bei passender Signatur und App-ID; sonst 0."},
-                    "saveHighScore": {"desc": "Speichert den Highscore verschleißarm via eeprom_update."},
-                    "tabLoadSettings": {"desc": "Lädt versionierte Einstellungen oder setzt Standardwerte bei ungültiger Prüfsumme."},
-                    "tabSaveSettings": {"desc": "Speichert versionierte Einstellungen inkl. Prüfsumme im EEPROM."},
+                    "storageLoadScore": {"desc": "Lädt den gespeicherten Highscore für die angegebene App-ID oder liefert 0, falls noch keiner existiert."},
+                    "storageSaveScore": {"desc": "Speichert den Highscore (0..9999) für die App-ID und überspringt unveränderte Bytes."},
+                    "storageLoadSettings": {"desc": "Lädt gespeicherte Einstellungen oder füllt Standardwerte, falls noch nichts gespeichert wurde."},
+                    "storageSaveSettings": {"desc": "Speichert Einstellungen mit Prüfsummen-Schutz dauerhaft im EEPROM."},
                 },
                 "pitfalls": [
                     {
                         "id": "eeprom-wear",
                         "severity": "tip",
                         "category": "memory",
-                        "text": "Highscores nur bei Game Over oder Einstellungsänderung schreiben, niemals in jedem Schleifendurchlauf.",
+                        "text": "Der Dauerspeicher verträgt nicht unendlich viele Schreibvorgänge. Speichere Highscores nur bei Game Over oder neuem Rekord – niemals in jedem loop()-Durchlauf.",
                     }
                 ],
             },
@@ -599,87 +888,118 @@ def build_l10n(locale: str) -> dict:
     else:  # sq
         drivers = {
             "tab_oled": {
-                "title": "OLED 0.96\" SSD1306 (Pa buffer)",
-                "summary": "Drejtues I2C pa framebuffer për ekranin 128x64 në PB3 (SDA) dhe PB4 (SCL), i optimizuar për bateri 3V CR2032.",
-                "cardinalityNote": "I lidhur fiks me ekranin e integruar 128x64 OLED.",
+                "title": "Ekran OLED 0.96\" (128x64)",
+                "summary": "Vizaton tekste, numra, figura, korniza, blloqe dhe shirita progresi direkt në 8 rreshta (0..7) pa pasur nevojë për memorie ekrani në RAM.",
+                "cardinalityNote": "I lidhur fiks me ekranin OLED 128x64 në PB3 (SDA) dhe PB4 (SCL).",
                 "apiDocs": {
-                    "tabOledInit": {"desc": "Inicializon kontrolluesin SSD1306 në modalitetin e faqeve dhe pastron ekranin."},
-                    "oledClear": {"desc": "Pastron të 8 faqet horizontale të ekranit (128x64 pikselë)."},
-                    "oledSetContrast": {"desc": "Vendos kontrastin e ekranit OLED (0x00..0xFF)."},
-                    "oledSetInverted": {"desc": "Kthen ngjyrat e ekranit në harduer pa rivizatuar pikselët."},
-                    "oledShake": {"desc": "Kryen një efekt të shkurtër dridhjeje vertikale të ekranit."},
+                    "oledInit": {"desc": "Nis ekranin OLED dhe pastron të gjithë pamjen."},
+                    "oledClear": {"desc": "Pastron të gjithë ekranin (të 8 rreshtat)."},
+                    "oledClearRow": {"desc": "Pastron një rresht të plotë teksti (0..7)."},
+                    "oledText": {"desc": "Shkruan tekst në kolonën x (0..127) dhe rreshtin row (0..7); pranon \"TEXT\" ose F(\"TEXT\")."},
+                    "oledTextCenter": {"desc": "Shkruan tekst të qendërzuar në rreshtin e zgjedhur (0..7)."},
+                    "oledBar": {"desc": "Vizaton një shirit të qendërzuar në gjithë gjerësinë (inverted = shirit i bardhë me tekst të zi)."},
+                    "oledNumber": {"desc": "Shfaq një numër të plotë; clearChars pastron shifrat e vjetra djathtas."},
+                    "oledFixed": {"desc": "Shfaq një numër me presje dhjetore (p.sh. 314 me 2 shifra -> 3.14)."},
+                    "oledSprite": {"desc": "Vizaton një figurë 8 pikselë të lartë nga PROGMEM; eraseMargin fshin gjurmët gjatë lëvizjes."},
+                    "oledErase": {"desc": "Pastron një zonë horizontale me gjerësinë e dhënë në një rresht."},
+                    "oledProgress": {"desc": "Vizaton një shirit progresi me kornizë (0..100%) në një rresht."},
+                    "oledFrame": {"desc": "Vizaton një kornizë drejtkëndëshe në një ose më shumë rreshta."},
+                    "oledBlock": {"desc": "Vizaton ose fshin një drejtkëndësh të mbushur (1..8 px i lartë) në çdo pozicion y (0..63)."},
+                    "oledContrast": {"desc": "Vendos ndriçimin e ekranit (0..255)."},
+                    "oledInvert": {"desc": "Ndërron pikat e bardha dhe të zeza në gjithë ekranin."},
+                    "oledShake": {"desc": "Kryen një efekt të shkurtër dridhjeje të ekranit (ideal për goditje në lojë)."},
                 },
                 "pitfalls": [
                     {
                         "id": "oled-no-framebuffer",
                         "severity": "warning",
                         "category": "memory",
-                        "text": "ATtiny85 ka vetëm 512 bajt SRAM, ndaj nuk ka framebuffer 1 KB. Vizatoni direkt në faqet 0..7 dhe ruani tekstet statike në PROGMEM.",
+                        "text": "Çipi ka vetëm 512 bajt RAM dhe nuk ka memorie të plotë figure. Vizato direkt në rreshtat 0..7 dhe vendos tekstet fikse brenda F(\"TEXT\") në programe më të mëdha.",
                     },
                     {
-                        "id": "oled-pinout",
-                        "severity": "critical",
-                        "category": "wiring",
-                        "text": "Pllaka Rev. 1.1 përdor renditjen GND-VCC-SCL-SDA në PB4 (SCL) dhe PB3 (SDA).",
+                        "id": "oled-leftover-digits",
+                        "severity": "tip",
+                        "category": "memory",
+                        "text": "Kur zëvendëson 100 me 9, zerot e vjetra mbeten në ekran nëse nuk përdor clearChars te oledNumber(x, row, vlera, 2) ose nuk pastron rreshtin.",
                     },
                 ],
             },
             "tab_input": {
-                "title": "Menaxheri i 3 butonave (LEFT, RIGHT, FIRE)",
-                "summary": "Filtrim jo-bllokues me histerezë ADC0 për pinin e përbashkët RESET/FIRE, klikim i shkurtër, mbajtje e gjatë dhe kombinim L+R.",
+                "title": "3 Butona (LEFT, RIGHT, FIRE)",
+                "summary": "Lexon pastër tre butonat e lojës dhe njeh mbajtjen, shtypjen e vetme, klikimin e shkurtër, mbajtjen e gjatë, përsëritjen dhe LEFT+RIGHT.",
                 "cardinalityNote": "I lidhur fiks me PB0 (LEFT), PB2 (RIGHT) dhe PB5/ADC0 (FIRE).",
-                "loopHint": "Thirrni tabInputUpdate() rregullisht në loop() (<= 20 ms) pa vonesa të gjata bllokuese.",
+                "loopHint": "Thirr btnUpdate() rregullisht në loop() (rreth <= 20 ms) pa vonesa të gjata me delay().",
                 "apiDocs": {
-                    "tabInputInit": {"desc": "Inicializon gjendjen e butonave dhe injoron butonat e shtypur gjatë nisjes."},
-                    "tabInputUpdate": {"desc": "Lexon të 3 butonat dhe përditëson ngjarjet e klikimit, mbajtjes së gjatë dhe përsëritjes."},
-                    "tabKeyPressed": {"desc": "Kthen maskën e butonave të shtypur në ciklin aktual."},
-                    "tabKeyShortClick": {"desc": "Kthen maskën e butonave të lëshuar para pragut të mbajtjes së gjatë."},
-                    "tabKeyBack": {"desc": "Kthen true kur mbahet FIRE gjatë ose shtypen bashkë LEFT+RIGHT."},
-                    "readFireRaw": {"desc": "Lexon vlerën e papërpunuar 10-bit ADC0 (~1023 i lirë, ~892 i shtypur me ndarësin 10k/68k)."},
+                    "btnInit": {"desc": "Përgatit të 3 butonat dhe injoron butonat që janë të shtypur gjatë ndezjes."},
+                    "btnUpdate": {"desc": "Lexon të 3 butonat dhe përditëson mbajtjen, shtypjen, klikimin, mbajtjen e gjatë dhe përsëritjen."},
+                    "btnHeld": {"desc": "Kthen true për sa kohë mbahet i shtypur butoni i zgjedhur (BTN_LEFT, BTN_RIGHT, BTN_FIRE)."},
+                    "btnPressed": {"desc": "Kthen true vetëm një herë në çastin kur shtypet butoni."},
+                    "btnClicked": {"desc": "Kthen true një herë pas një klikimi të shkurtër (ideal për OK / Konfirmo)."},
+                    "btnLongPressed": {"desc": "Kthen true një herë kur butoni mbahet i shtypur më shumë se gjysmë sekonde."},
+                    "btnRepeat": {"desc": "Aktivizohet në shtypje dhe përsëritet gjatë mbajtjes (ideal për meny dhe numra)."},
+                    "btnBack": {"desc": "Kthen true kur mbahet gjatë FIRE ose kur shtypen bashkë LEFT dhe RIGHT."},
+                    "btnWaitFire": {"desc": "Pret me një tingull të shkurtër derisa FIRE të shtypet dhe të lëshohet."},
+                    "btnFireAdc": {"desc": "Lexon vlerën e tensionit në FIRE (~1023 i lirë, ~892 i shtypur; i dobishëm për testim)."},
                 },
                 "pitfalls": [
                     {
-                        "id": "fire-reset-divider",
+                        "id": "buttons-missing-update",
                         "severity": "critical",
-                        "category": "physics",
-                        "text": "PB5 ndahet me pinin RESET. Mos e lidhni kurrë direkt me GND; ndarësi 10k/68k e mban tensionin mbi pragun e reset-it.",
-                    }
+                        "category": "timing",
+                        "text": "Nëse btnUpdate() mungon në loop() ose vonohet nga delay() të gjata, btnPressed(), btnClicked() dhe btnLongPressed() humbasin shtypjet ose reagojnë ngadalë.",
+                    },
+                    {
+                        "id": "buttons-edge-vs-held",
+                        "severity": "tip",
+                        "category": "timing",
+                        "text": "btnPressed() dhe btnClicked() janë true vetëm për një cikël të loop() (për numërim ose kërcim). Përdor btnHeld() për lëvizje të vazhdueshme.",
+                    },
                 ],
             },
             "tab_audio": {
-                "title": "Zilja pasive (PB1 / DIP S1)",
-                "summary": "Gjenerator kompakt tonesh dhe melodish nga PROGMEM në PB1 me opsion heshtjeje në softuer.",
-                "cardinalityNote": "I lidhur fiks me zilen pasive pas çelësit izolues S1.",
+                "title": "Zilja pasive (Mini-altoparlant)",
+                "summary": "Luan efekte zanore retro, tone me emra notash NOTE_* dhe melodi kompakte në PB1 pas çelësit S1.",
+                "cardinalityNote": "E lidhur fiks me zilen pasive në PB1 pas çelësit DIP S1.",
                 "apiDocs": {
-                    "tabAudioInit": {"desc": "Konfiguron PB1 si dalje në gjendje të sigurt LOW."},
-                    "beep": {"desc": "Luan një ton bllokues me frekuencën (Hz) dhe kohëzgjatjen (ms) e dhënë."},
-                    "playMelody": {"desc": "Luan një varg notash dhe kohëzgjatjesh direkt nga PROGMEM."},
-                    "tabAudioSetMuted": {"desc": "Aktivizon ose çaktivizon heshtjen e zërit në softuer."},
+                    "soundInit": {"desc": "Përgatit pinin e ziles PB1 në gjendje të qetë dhe të sigurt."},
+                    "soundTone": {"desc": "Luan një ton me frekuencën ose konstanten NOTE_* për durationMs milisekonda."},
+                    "soundMelody": {"desc": "Luan një varg me TabNote { nota, kohëzgjatja } direkt nga PROGMEM."},
+                    "soundClick": {"desc": "Luan një klikim shumë të shkurtër për meny."},
+                    "soundOk": {"desc": "Luan një tingull të shkurtër konfirmimi."},
+                    "soundBack": {"desc": "Luan një tingull më të ulët për kthim mbrapa."},
+                    "soundError": {"desc": "Luan një tingull të thellë gabimi."},
+                    "soundMute": {"desc": "Hesht ose aktivizon zërin në softuer."},
                 },
                 "pitfalls": [
                     {
                         "id": "buzzer-dip-s1-isp",
                         "severity": "critical",
                         "category": "wiring",
-                        "text": "Vendoseni çelësin DIP S1 në OFF para programimit ICSP që zilja të mos ngarkojë MISO (PB1). Kthejeni në ON pas programimit.",
-                    }
+                        "text": "Vendos çelësin DIP S1 në OFF para programimit me USBasp që zilja të mos pengojë ngarkimin. Ktheje në ON më pas, përndryshe mbetet pa zë.",
+                    },
+                    {
+                        "id": "buzzer-blocking-tone",
+                        "severity": "warning",
+                        "category": "timing",
+                        "text": "soundTone() dhe soundMelody() e ndalin shkurt programin derisa luhet toni. Mbaji efektet e lojës të shkurtra (10..40 ms) që lëvizja të mbetet e rrjedhshme.",
+                    },
                 ],
             },
             "tab_storage": {
-                "title": "Ruajtja EEPROM e rezultateve dhe cilësimeve",
-                "summary": "Ruajtje e pikëve më të larta me App-ID dhe cilësime të mbrojtura me CRC në 512 bajt EEPROM të ATtiny85.",
+                "title": "Memoria e përhershme EEPROM (512 B)",
+                "summary": "Ruan pikët më të larta me App-ID dhe cilësimet në 512 bajtët e memories së përhershme të çipit – ruhen edhe pas ndërrimit të baterisë.",
                 "apiDocs": {
-                    "loadHighScore": {"desc": "Ngarkon rezultatin më të lartë nëse përputhen nënshkrimi dhe App-ID; përndryshe kthen 0."},
-                    "saveHighScore": {"desc": "Përditëson rezultatin në EEPROM duke minimizuar ciklet e shkrimit."},
-                    "tabLoadSettings": {"desc": "Ngarkon cilësimet e versionuara ose vendos vlerat parazgjedhje nëse janë të pavlefshme."},
-                    "tabSaveSettings": {"desc": "Ruan cilësimet e versionuara me kontroll shume në EEPROM."},
+                    "storageLoadScore": {"desc": "Ngarkon rezultatin e ruajtur për App-ID e dhënë, ose kthen 0 nëse nuk ka ende rezultat."},
+                    "storageSaveScore": {"desc": "Ruan rezultatin (0..9999) për App-ID pa rishkruar bajtet e pandryshuara."},
+                    "storageLoadSettings": {"desc": "Ngarkon cilësimet e ruajtura ose vendos vlerat bazë nëse nuk janë ruajtur ende."},
+                    "storageSaveSettings": {"desc": "Ruan cilësimet me kontroll integriteti në EEPROM."},
                 },
                 "pitfalls": [
                     {
                         "id": "eeprom-wear",
                         "severity": "tip",
                         "category": "memory",
-                        "text": "Ruani pikët vetëm në fund të lojës ose kur ndryshohen cilësimet, kurrë në çdo cikël të loop().",
+                        "text": "Memoria e përhershme ka një numër të kufizuar shkrimesh. Ruaj rezultatin vetëm në fund të lojës ose në rekord të ri, kurrë në çdo cikël të loop().",
                     }
                 ],
             },
@@ -733,7 +1053,10 @@ def validate_against_headers_and_policy(core: dict, l10n_map: dict[str, dict]) -
     # 3. Validate configurator/ standalone board bundle if present
     cfg_dir = REPO_ROOT / "configurator"
     if cfg_dir.is_dir():
-        svg_unsafe = re.compile(r"<\s*(?:script|iframe|object|embed|foreignobject|filter)\b|javascript\s*:|\bon[a-z]+\s*=", re.IGNORECASE)
+        svg_unsafe = re.compile(
+            r"<\s*(?:script|iframe|object|embed|foreignobject|filter)\b|javascript\s*:|\bon[a-z]+\s*=",
+            re.IGNORECASE,
+        )
         board_json_path = cfg_dir / "board.json"
         board_svg_path = cfg_dir / "board.svg"
         if not board_json_path.is_file():
@@ -769,25 +1092,8 @@ def validate_against_headers_and_policy(core: dict, l10n_map: dict[str, dict]) -
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Build & validate Tiny Arc Buddy k-comp Driver Pack v3")
-    parser.add_argument("--ref", default="main", help="Source git ref/tag recorded in pack-core.json")
-    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR), help="Output directory for pack files")
-    parser.add_argument("--check", action="store_true", help="Validate without failing on missing dist/ output")
-    args = parser.parse_args()
-
-    core = build_pack_core(args.ref)
-    l10n_map = {loc: build_l10n(loc) for loc in core["locales"]}
-
-    errors = validate_against_headers_and_policy(core, l10n_map)
-    if errors:
-        for e in errors:
-            print(f"ERROR: {e}", file=sys.stderr)
-        return 1
-
-    out_dir = pathlib.Path(args.out_dir)
+def write_pack(out_dir: pathlib.Path, core: dict, l10n_map: dict[str, dict], source_ref: str) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-
     files_lock = {}
     core_text = json.dumps(core, indent=2, ensure_ascii=False) + "\n"
     (out_dir / "pack-core.json").write_text(core_text, encoding="utf-8")
@@ -810,7 +1116,7 @@ def main() -> int:
         "packId": PACK_ID,
         "packVersion": PACK_VERSION,
         "sourceRepo": SOURCE_REPO,
-        "sourceRef": args.ref,
+        "sourceRef": source_ref,
         "driverCount": len(core["drivers"]),
         "locales": core["locales"],
         "files": files_lock,
@@ -818,10 +1124,40 @@ def main() -> int:
     lock_text = json.dumps(lock_payload, indent=2, ensure_ascii=False) + "\n"
     (out_dir / "pack-lock.json").write_text(lock_text, encoding="utf-8")
 
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build & validate Tiny Arc Buddy k-comp Driver Pack v3")
+    parser.add_argument("--ref", default="main", help="Source git ref/tag recorded in pack-core.json")
+    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR), help="Output directory for pack files")
+    parser.add_argument(
+        "--sync-configurator",
+        action="store_true",
+        help="Also write the validated driver pack into configurator/pack/",
+    )
+    parser.add_argument("--check", action="store_true", help="Validate without failing on missing dist/ output")
+    args = parser.parse_args()
+
+    core = build_pack_core(args.ref)
+    l10n_map = {loc: build_l10n(loc) for loc in core["locales"]}
+
+    errors = validate_against_headers_and_policy(core, l10n_map)
+    if errors:
+        for e in errors:
+            print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+    out_dir = pathlib.Path(args.out_dir)
+    write_pack(out_dir, core, l10n_map, args.ref)
     print(
         f"Built & validated {PACK_ID} v{PACK_VERSION} "
         f"({len(core['drivers'])} drivers, locales: {', '.join(core['locales'])}) -> {out_dir}"
     )
+
+    if args.sync_configurator:
+        cfg_pack_dir = REPO_ROOT / "configurator" / "pack"
+        write_pack(cfg_pack_dir, core, l10n_map, args.ref)
+        print(f"Synced validated pack -> {cfg_pack_dir}")
+
     return 0
 
 

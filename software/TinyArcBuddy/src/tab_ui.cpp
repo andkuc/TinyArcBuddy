@@ -1,86 +1,100 @@
 /*
  * =========================================================================================
- * TINY ARC BUDDY - STANDARD WORKSHOP SCREENS & UI CHROME
+ * TINY ARC BUDDY - WORKSHOP SCREENS & UI CHROME
  * Copyright (c) 2026 Andreas Kucher - MIT License
  * =========================================================================================
  */
 
 #include "tab_ui.h"
 
-// Tiny Arc Buddy Splash Logo (32x32 pixels, 4 pages = 128 bytes in PROGMEM)
+// Tiny Arc Buddy Splash Logo (32x32 pixels, 4 rows = 128 bytes in PROGMEM)
+// Positioned at row 1 with +2 px internal offset -> screen y = 12..39 (balanced above row 7 title)
 const uint8_t tabLogo32x32[] PROGMEM = {
-  0x00, 0x00, 0xF0, 0xF8, 0x0C, 0x0C, 0xCC, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C,
-  0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0xCC, 0x0C, 0x0C, 0xF8, 0xF0, 0x00, 0x00,
-  0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x2C, 0x20, 0x40, 0x40, 0x40,
-  0x40, 0x40, 0x40, 0x20, 0x2C, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
-  0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x03, 0x02, 0x02, 0xC2, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
-  0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x82, 0x02, 0x03, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
-  0x00, 0x00, 0x0F, 0x1F, 0x30, 0x30, 0x30, 0x31, 0x31, 0x37, 0x31, 0x31, 0x30, 0x30, 0x30, 0x30,
-  0x30, 0x30, 0x30, 0x30, 0x32, 0x34, 0x30, 0x30, 0x31, 0x30, 0x30, 0x30, 0x1F, 0x0F, 0x00, 0x00
+  0x00, 0x00, 0xC0, 0xE0, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30,
+  0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0xE0, 0xC0, 0x00, 0x00,
+  0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x01, 0x01, 0x01, 0x01, 0xB1, 0x81, 0x01, 0x01, 0x01,
+  0x01, 0x01, 0x01, 0x81, 0xB1, 0x01, 0x01, 0x01, 0x01, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
+  0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x0F, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x09, 0x09, 0x09,
+  0x09, 0x09, 0x09, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x0F, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
+  0x00, 0x00, 0x3F, 0x7F, 0xC0, 0xC0, 0xC0, 0xC4, 0xC4, 0xDF, 0xC4, 0xC4, 0xC0, 0xC0, 0xC0, 0xC0,
+  0xC0, 0xC0, 0xC0, 0xC0, 0xC8, 0xD0, 0xC0, 0xC2, 0xC4, 0xC0, 0xC0, 0xC0, 0x7F, 0x3F, 0x00, 0x00
 };
 
-void showSplash(const char* appTitle, uint16_t durationMs) {
+void buddySplash(const char* appTitle, uint16_t durationMs) {
   oledClear();
-  drawLargeSprite(48, 2, tabLogo32x32, 32, 4);
-  drawStringCentered(7, appTitle);
+  oledSpriteLarge(48, 1, tabLogo32x32, 32, 4);
+  oledTextCenter(7, appTitle);
   delay(durationMs);
 }
 
-void showSplashPGM(const char* appTitlePGM, uint16_t durationMs) {
+void buddySplash(const TabFlashStr* appTitle, uint16_t durationMs) {
   oledClear();
-  drawLargeSprite(48, 2, tabLogo32x32, 32, 4);
-  drawBarPGM(7, appTitlePGM, false);
+  oledSpriteLarge(48, 1, tabLogo32x32, 32, 4);
+  oledBar(7, appTitle, false);
   delay(durationMs);
 }
 
-void showCredits(const char* eventLine1, const char* eventLine2,
-                 const char* ownerName, const char* buildDate,
-                 int highScore, const char* prompt) {
+void buddyCredits(const char* eventLine1, const char* eventLine2,
+                  const char* ownerName, const char* buildDate,
+                  int16_t highScore, const char* prompt) {
   oledClear();
-  drawString(3, 0, eventLine1);
-  drawString(3, 1, eventLine2);
-  drawStringPGM(3, 3, PSTR("BUILT BY:"));
-  drawString(60, 3, ownerName);
-  drawStringPGM(3, 4, PSTR("ON "));
-  drawString(24, 4, buildDate);
+  oledText(3, 0, eventLine1);
+  oledText(3, 1, eventLine2);
+  oledText(3, 3, F("BUILT BY:"));
+  oledText(60, 3, ownerName);
+  oledText(3, 4, F("ON "));
+  oledText(24, 4, buildDate);
 
   if (highScore >= 0) {
-    drawStringPGM(3, 6, PSTR("HI-SCORE:"));
-    drawInt(63, 6, highScore);
+    oledText(3, 6, F("HI-SCORE:"));
+    oledNumber(63, 6, highScore);
   }
   if (prompt != NULL) {
-    drawStringCentered(7, prompt);
+    oledTextCenter(7, prompt);
   } else {
-    drawBarPGM(7, PSTR("> PRESS FIRE <"), false);
+    oledBar(7, F("> PRESS FIRE <"), false);
   }
 }
 
-void showGameOver(int score, const int* melodyPGM,
-                  const int* tempoPGM, uint8_t melodyLen) {
+void buddyGameOver(int16_t score, const TabNote* melodyPGM, uint8_t melodyLen) {
   oledClear();
-  drawBarPGM(2, PSTR("GAME OVER"), false);
-  drawStringPGM(30, 4, PSTR("SCORE:"));
-  drawInt(72, 4, score);
-  if (melodyPGM != NULL && tempoPGM != NULL && melodyLen > 0) {
-    playMelody(melodyPGM, tempoPGM, melodyLen);
+  oledBar(2, F("GAME OVER"), false);
+  oledText(30, 4, F("SCORE:"));
+  oledNumber(72, 4, score);
+  if (melodyPGM != NULL && melodyLen > 0) {
+    soundMelody(melodyPGM, melodyLen);
   }
   delay(600);
-  drawBarPGM(6, PSTR("> PRESS FIRE <"), false);
-  waitForFire();
+  oledBar(6, F("> PRESS FIRE <"), false);
+  btnWaitFire();
 }
 
-void drawHeaderPGM(const char* titlePGM, uint8_t index1Based, uint8_t total) {
-  uint8_t x = drawStringPGMW(2, 0, titlePGM);
-  clearRestOfLine(x, 0);
+static void drawHeaderCounter(uint8_t index1Based, uint8_t total) {
   if (total > 0) {
     uint8_t cx = (total >= 10 || index1Based >= 10) ? 96 : 108;
-    cx = tabDrawFixed(cx, 0, index1Based, 0, 0);
-    drawChar(cx, 0, '/');
-    tabDrawFixed((uint8_t)(cx + 6), 0, total, 0, 0);
+    cx = oledNumber(cx, 0, (int16_t)index1Based);
+    cx = oledChar(cx, 0, '/');
+    oledNumber(cx, 0, (int16_t)total);
   }
-  oledFillPage(1, 0x02);
+  oledFillRow(1, 0x02);
 }
 
-void drawFooterPGM(const char* hintPGM) {
-  drawBarPGM(7, hintPGM, false);
+void oledHeader(const char* title, uint8_t index1Based, uint8_t total) {
+  uint8_t x = oledText(2, 0, title);
+  oledClearFrom(x, 0);
+  drawHeaderCounter(index1Based, total);
+}
+
+void oledHeader(const TabFlashStr* title, uint8_t index1Based, uint8_t total) {
+  uint8_t x = oledText(2, 0, title);
+  oledClearFrom(x, 0);
+  drawHeaderCounter(index1Based, total);
+}
+
+void oledFooter(const char* hint) {
+  oledBar(7, hint, false);
+}
+
+void oledFooter(const TabFlashStr* hint) {
+  oledBar(7, hint, false);
 }

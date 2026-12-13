@@ -1,6 +1,6 @@
 /*
  * =========================================================================================
- * TINY ARC BUDDY - STANDARD WORKSHOP SCREENS & UI CHROME
+ * TINY ARC BUDDY - WORKSHOP SCREENS & UI CHROME
  * Copyright (c) 2026 Andreas Kucher - MIT License
  * =========================================================================================
  */
@@ -8,29 +8,27 @@
 #ifndef TAB_UI_H
 #define TAB_UI_H
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <avr/pgmspace.h>
-#include "tab_gfx.h"
 #include "tab_audio.h"
 #include "tab_input.h"
+#include "tab_oled.h"
 
 // Shared 32x32 splash logo (128 bytes in PROGMEM)
 extern const uint8_t tabLogo32x32[] PROGMEM;
 
-// Standard workshop screens (static chrome labels stored in PROGMEM -> saves SRAM)
-void showSplash(const char* appTitle, uint16_t durationMs = 2500);
-void showSplashPGM(const char* appTitlePGM, uint16_t durationMs = 2500);
+// Standard workshop screens
+void buddySplash(const char* appTitle, uint16_t durationMs = 2000);
+void buddySplash(const TabFlashStr* appTitle, uint16_t durationMs = 2000);
 
-void showCredits(const char* eventLine1, const char* eventLine2,
-                 const char* ownerName, const char* buildDate,
-                 int highScore = -1, const char* prompt = NULL);
+void buddyCredits(const char* eventLine1, const char* eventLine2,
+                  const char* ownerName, const char* buildDate,
+                  int16_t highScore = -1, const char* prompt = NULL);
 
-void showGameOver(int score, const int* melodyPGM = NULL,
-                  const int* tempoPGM = NULL, uint8_t melodyLen = 0);
+void buddyGameOver(int16_t score, const TabNote* melodyPGM = NULL, uint8_t melodyLen = 0);
 
-// Reusable header (page 0 + divider on page 1) and footer (page 7) helpers
-void drawHeaderPGM(const char* titlePGM, uint8_t index1Based = 0, uint8_t total = 0);
-void drawFooterPGM(const char* hintPGM);
+// Reusable header (row 0 + thin divider on row 1) and footer (row 7)
+void oledHeader(const char* title, uint8_t index1Based = 0, uint8_t total = 0);
+void oledHeader(const TabFlashStr* title, uint8_t index1Based = 0, uint8_t total = 0);
+void oledFooter(const char* hint);
+void oledFooter(const TabFlashStr* hint);
 
 #endif // TAB_UI_H

@@ -75,6 +75,14 @@
       "dip": 1,
       "sram": 1,
       "hardwired": false
+    },
+    {
+      "id": "onboard_eeprom",
+      "driverId": "tab_storage",
+      "name": "Internal EEPROM (512 B)",
+      "pins": [],
+      "sram": 0,
+      "hardwired": true
     }
   ],
   "configurableZone1": [

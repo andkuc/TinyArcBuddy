@@ -1,12 +1,13 @@
 /*
  * =========================================================================================
- * TINY ARC BUDDY - DEBOUNCED 3-BUTTON INPUT MANAGER (LEFT, RIGHT, FIRE/ADC0)
+ * TINY ARC BUDDY - 3-BUTTON INPUT MANAGER (LEFT, RIGHT, FIRE/ADC0)
  * Copyright (c) 2026 Andreas Kucher - MIT License
  * =========================================================================================
  */
 
 #include "tab_input.h"
 #include "tab_audio.h"
+#include "tab_hal_priv.h"
 
 static bool sFireState = false;
 static bool sComboLR = false;
@@ -18,7 +19,7 @@ static uint16_t sDebounceTs = 0;
 static uint8_t sDown = 0;
 static uint8_t sPressed = 0;
 static uint8_t sReleased = 0;
-static uint8_t sShortClick = 0;
+static uint8_t sClicked = 0;
 static uint8_t sLongPressed = 0;
 static uint8_t sLongConsumed = 0;
 static uint8_t sRepeat = 0;
@@ -27,19 +28,11 @@ static uint16_t sHoldTs = 0;
 static uint16_t sRepeatTs = 0;
 static uint16_t sLastNow = 0;
 
-bool readLeft() {
-  return tabHalReadLeftRaw();
-}
-
-bool readRight() {
-  return tabHalReadRightRaw();
-}
-
-uint16_t readFireRaw() {
+uint16_t btnFireAdc() {
   return tabHalReadFireAdc();
 }
 
-bool readFire() {
+static bool sampleFireRaw() {
   uint16_t adc = tabHalReadFireAdc();
   if (sFireState) {
     if (adc > TAB_FIRE_RELEASE_THRESH) sFireState = false;
@@ -51,13 +44,29 @@ bool readFire() {
 
 static uint8_t sampleRawMask() {
   uint8_t m = 0;
-  if (readLeft())  m |= TAB_KEY_LEFT;
-  if (readRight()) m |= TAB_KEY_RIGHT;
-  if (readFire())  m |= TAB_KEY_FIRE;
+  if (tabHalReadLeft())  m |= BTN_LEFT;
+  if (tabHalReadRight()) m |= BTN_RIGHT;
+  if (sampleFireRaw())   m |= BTN_FIRE;
   return m;
 }
 
-void tabInputInit() {
+bool btnRawHeld(uint8_t btn) {
+  return (sampleRawMask() & btn) != 0;
+}
+
+void btnInit() {
+  // Configure PB0 (LEFT) & PB2 (RIGHT) as inputs (external 10 kOhm pull-downs)
+  DDRB &= ~((1 << TAB_BTN_LEFT) | (1 << TAB_BTN_RIGHT));
+  PORTB &= ~((1 << TAB_BTN_LEFT) | (1 << TAB_BTN_RIGHT));
+
+  // Enable ADC0 (PB5 / RESET) for the 10 kOhm / 68 kOhm FIRE voltage divider
+  ADMUX = 0x00;
+#if F_CPU >= 16000000L
+  ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
+#else
+  ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1);
+#endif
+
   sFireState = false;
   sRawPrev = sampleRawMask();
   sDown = sRawPrev;
@@ -65,33 +74,34 @@ void tabInputInit() {
   sDebounceTs = sLastNow;
   sHoldTs = sLastNow;
   sRepeatTs = sLastNow;
-  sPressed = sReleased = sShortClick = sLongPressed = sRepeat = 0;
+  sPressed = sReleased = sClicked = sLongPressed = sRepeat = 0;
   sLongConsumed = sDown;
   sComboLR = false;
-  sComboLRConsumed = ((sDown & (TAB_KEY_LEFT | TAB_KEY_RIGHT)) == (TAB_KEY_LEFT | TAB_KEY_RIGHT));
+  sComboLRConsumed = ((sDown & (BTN_LEFT | BTN_RIGHT)) == (BTN_LEFT | BTN_RIGHT));
 }
 
-void waitForButtonsReleased() {
+void btnWaitRelease() {
   delay(TAB_DEBOUNCE_MS);
   while (sampleRawMask() != 0) { delay(10); }
   delay(TAB_DEBOUNCE_MS);
-  tabInputInit();
+  btnInit();
 }
 
-void waitForFire() {
-  while (readFire()) { delay(10); }
-  while (!readFire()) { delay(10); }
-  beep(1000, 80);
-  while (readFire()) { delay(10); }
+void btnWaitFire() {
+  while (sampleFireRaw())  { delay(10); }
+  while (!sampleFireRaw()) { delay(10); }
+  soundTone(1000, 80);
+  while (sampleFireRaw())  { delay(10); }
   delay(40);
+  btnInit();
 }
 
-void tabInputUpdate() {
+void btnUpdate() {
   uint16_t now = (uint16_t)millis();
   sLastNow = now;
   uint8_t raw = sampleRawMask();
 
-  sPressed = sReleased = sShortClick = sLongPressed = sRepeat = 0;
+  sPressed = sReleased = sClicked = sLongPressed = sRepeat = 0;
   sComboLR = false;
 
   if (raw != sRawPrev) {
@@ -111,21 +121,21 @@ void tabInputUpdate() {
     }
     if (sReleased) {
       if (!sComboLRConsumed) {
-        sShortClick = (uint8_t)(sReleased & ~sLongConsumed);
+        sClicked = (uint8_t)(sReleased & ~sLongConsumed);
       }
       sLongConsumed &= (uint8_t)~sReleased;
     }
   }
 
-  uint8_t lr = (uint8_t)(sDown & (TAB_KEY_LEFT | TAB_KEY_RIGHT));
-  bool bothLR = (lr == (TAB_KEY_LEFT | TAB_KEY_RIGHT));
+  uint8_t lr = (uint8_t)(sDown & (BTN_LEFT | BTN_RIGHT));
+  bool bothLR = (lr == (BTN_LEFT | BTN_RIGHT));
   if (bothLR) {
     if (!sComboLRConsumed) {
       sComboLR = true;
       sComboLRConsumed = true;
-      sLongConsumed |= (TAB_KEY_LEFT | TAB_KEY_RIGHT);
+      sLongConsumed |= (BTN_LEFT | BTN_RIGHT);
     }
-    sRepeat &= (uint8_t)~(TAB_KEY_LEFT | TAB_KEY_RIGHT);
+    sRepeat &= (uint8_t)~(BTN_LEFT | BTN_RIGHT);
   } else if (lr == 0) {
     sComboLRConsumed = false;
   }
@@ -143,18 +153,18 @@ void tabInputUpdate() {
   }
 }
 
-uint8_t  tabKeyDown()        { return sDown; }
-uint8_t  tabKeyPressed()     { return sPressed; }
-uint8_t  tabKeyReleased()    { return sReleased; }
-uint8_t  tabKeyShortClick()  { return sShortClick; }
-uint8_t  tabKeyLongPressed() { return sLongPressed; }
-uint8_t  tabKeyRepeat()      { return sRepeat; }
-bool     tabKeyComboLR()     { return sComboLR; }
+bool btnHeld(uint8_t btn)        { return (sDown & btn) != 0; }
+bool btnPressed(uint8_t btn)     { return (sPressed & btn) != 0; }
+bool btnReleased(uint8_t btn)    { return (sReleased & btn) != 0; }
+bool btnClicked(uint8_t btn)     { return (sClicked & btn) != 0; }
+bool btnLongPressed(uint8_t btn) { return (sLongPressed & btn) != 0; }
+bool btnRepeat(uint8_t btn)      { return (sRepeat & btn) != 0; }
+bool btnComboLR()                { return sComboLR; }
 
-uint16_t tabKeyHoldMs(uint8_t keyMask) {
-  return (sDown & keyMask) ? (uint16_t)(sLastNow - sHoldTs) : 0;
+uint16_t btnHoldMs(uint8_t btn) {
+  return (sDown & btn) ? (uint16_t)(sLastNow - sHoldTs) : 0;
 }
 
-bool tabKeyBack() {
-  return ((sLongPressed & TAB_KEY_FIRE) != 0) || sComboLR;
+bool btnBack() {
+  return ((sLongPressed & BTN_FIRE) != 0) || sComboLR;
 }
