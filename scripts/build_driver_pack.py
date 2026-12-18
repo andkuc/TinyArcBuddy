@@ -7,7 +7,8 @@ for the Tiny Arc Buddy (ATtiny85 @ 8 MHz) flat C v3 library.
 Verifies:
   - Every declared entrypoint header and API function exists in software/TinyArcBuddy/src/
   - Zero policy-forbidden terms ("Arduino", "SPI") and zero school names in pack texts
-  - Deterministic SHA-256 pack-lock.json compatible with k-comp-configurator sync-manifest.mjs
+  - Deterministic SHA-256 pack-lock.json compatible with k-comp-configurator scripts/sync-sources.mjs
+  - configurator/board.json compile.packageIndexUrl pins the release asset of compile.coreVersion
 """
 
 import argparse
@@ -24,6 +25,7 @@ DEFAULT_OUT_DIR = REPO_ROOT / "dist" / "packs" / "tinyarcbuddy-avr-v1"
 PACK_ID = "tinyarcbuddy-avr-v1"
 PACK_VERSION = "3.0.0"
 SOURCE_REPO = "https://github.com/andkuc/TinyArcBuddy"
+SOURCE_REPO_SLUG = SOURCE_REPO.removeprefix("https://github.com/")
 
 
 def sha256_text(text: str) -> str:
@@ -1098,6 +1100,19 @@ def validate_against_headers_and_policy(core: dict, l10n_map: dict[str, dict]) -
             m = FORBIDDEN_RE.search(raw_board)
             if m:
                 errors.append(f"configurator/board.json: forbidden policy term '{m.group(0)}' found")
+            # The configurator's compile service installs exactly this core; an index URL on a branch
+            # (e.g. .../main/...) silently moves with every release, so it must pin the release asset.
+            compile_cfg = board.get("compile") or {}
+            core_version = compile_cfg.get("coreVersion")
+            expected_index_url = (
+                f"https://github.com/{SOURCE_REPO_SLUG}/releases/download/v{core_version}/package_tinyarcbuddy_index.json"
+            )
+            if compile_cfg.get("packageIndexUrl") != expected_index_url:
+                errors.append(
+                    "configurator/board.json: compile.packageIndexUrl must pin the release asset of "
+                    f"compile.coreVersion {core_version} ({expected_index_url}), "
+                    f"got {compile_cfg.get('packageIndexUrl')}"
+                )
         if not board_svg_path.is_file():
             errors.append("configurator/board.svg: missing")
         else:
