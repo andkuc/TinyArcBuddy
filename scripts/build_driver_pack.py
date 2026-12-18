@@ -24,11 +24,40 @@ DEFAULT_OUT_DIR = REPO_ROOT / "dist" / "packs" / "tinyarcbuddy-avr-v1"
 PACK_ID = "tinyarcbuddy-avr-v1"
 PACK_VERSION = "3.0.0"
 SOURCE_REPO = "https://github.com/andkuc/TinyArcBuddy"
-FORBIDDEN_RE = re.compile(r"\b(?:Arduino|SPI|HTL|Kaindorf)\b", re.IGNORECASE)
 
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class _ForbiddenTermGuard:
+    """Policy guard for pack/board texts without spelling out restricted names in source.
+
+    Brand/bus terms are matched by plain regex. Institution names are matched by the
+    SHA-256 of each lowercased word, so they never appear in clear text in this repo.
+    ``search()`` returns a regular ``re.Match`` (``group(0)`` = offending word) or ``None``.
+    """
+
+    _PLAIN_RE = re.compile(r"\b(?:Arduino|SPI)\b", re.IGNORECASE)
+    _WORD_RE = re.compile(r"\b\w+\b")
+    _HASHED_WORDS = frozenset({
+        "c13d35852f6c00caf2ab27f605b4f1a65ddaf979c56a999aa0c7dede8f07e126",
+        "0759bd8dec1f1f9b2dc998b84badd4d58eda386c1a05ec4631b4b26116a61b81",
+    })
+
+    def search(self, text: str):
+        plain = self._PLAIN_RE.search(text)
+        hashed = None
+        for word in self._WORD_RE.finditer(text):
+            if sha256_text(word.group(0).lower()) in self._HASHED_WORDS:
+                hashed = word
+                break
+        if plain and hashed:
+            return plain if plain.start() <= hashed.start() else hashed
+        return plain or hashed
+
+
+FORBIDDEN_RE = _ForbiddenTermGuard()
 
 
 def build_pack_core(source_ref: str) -> dict:
