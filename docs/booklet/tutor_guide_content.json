@@ -24,7 +24,7 @@
         "num": "Schritt 1 · USBasp-Treiber (Windows):",
         "bullets": [
           "`Zadig` (`https://zadig.akeo.ie`) starten & `USBasp` anstecken",
-          "Gerät `USBasp` + Treiber `libusbK` wählen > `Replace / Reinstall Driver`"
+          "Gerät `USBasp` + Treiber `WinUSB` wählen > `Replace / Reinstall Driver`"
         ]
       },
       {
