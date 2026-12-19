@@ -30,6 +30,19 @@ jobs:
             --url http://127.0.0.1:8765/tinyarcbuddy-1.0.0-ci.zip \
             --index-out dist/package_ci_index.json
 
+      - name: Require avrdude >= 8 (USBasp via WinUSB, shared with WebUSB)
+        run: |
+          python3 - <<'PY'
+          import json
+          idx = json.load(open("dist/package_ci_index.json", encoding="utf-8"))
+          deps = idx["packages"][0]["platforms"][0]["toolsDependencies"]
+          ver = next(d["version"] for d in deps if d["name"] == "avrdude")
+          major = int(ver.split(".")[0])
+          print(f"avrdude toolsDependency: {ver}")
+          if major < 8:
+              raise SystemExit(f"::error::avrdude {ver} < 8: USBasp would need libusbK instead of WinUSB on Windows")
+          PY
+
       - name: Install Tiny Arc Buddy Board Package via Arduino CLI
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &

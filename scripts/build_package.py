@@ -17,6 +17,10 @@ BOARD_PKG_DIR = REPO_ROOT / "board-package"
 LIBRARY_DIR = REPO_ROOT / "software" / "TinyArcBuddy"
 DIST_DIR = REPO_ROOT / "dist"
 
+# avrdude >= 7 talks libusb-1.0 on Windows, so a USBasp works with the WinUSB driver, the same driver
+# WebUSB (direct flashing from the k-comp configurator) needs. 6.3.x only worked with libusbK/libusb-win32.
+AVRDUDE_VERSION = "8.0.0-arduino1"
+
 
 IGNORED_NAMES = {".DS_Store", "Thumbs.db", "__pycache__"}
 IGNORED_SUFFIXES = (".pyc", ".pyo", ".bak", ".tmp")
@@ -82,7 +86,7 @@ def build_index(version: str, archive_name: str, url: str, checksum: str, size: 
                             {
                                 "packager": "arduino",
                                 "name": "avrdude",
-                                "version": "6.3.0-arduino17"
+                                "version": AVRDUDE_VERSION
                             }
                         ]
                     }
