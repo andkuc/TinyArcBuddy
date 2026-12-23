@@ -6,7 +6,7 @@ for the Tiny Arc Buddy (ATtiny85 @ 8 MHz) flat C v3 library.
 
 Verifies:
   - Every declared entrypoint header and API function exists in software/TinyArcBuddy/src/
-  - Zero policy-forbidden terms ("Arduino", "SPI") and zero school names in pack texts
+  - Zero policy-forbidden terms ("Arduino") and zero school names in pack texts
   - Deterministic SHA-256 pack-lock.json compatible with k-comp-configurator scripts/sync-sources.mjs
   - configurator/board.json compile.packageIndexUrl pins the release asset of compile.coreVersion
 """
@@ -35,12 +35,14 @@ def sha256_text(text: str) -> str:
 class _ForbiddenTermGuard:
     """Policy guard for pack/board texts without spelling out restricted names in source.
 
-    Brand/bus terms are matched by plain regex. Institution names are matched by the
-    SHA-256 of each lowercased word, so they never appear in clear text in this repo.
+    Brand terms are matched by plain regex. Bus names are allowed: I2C is preferred, and if a
+    part needs another bus (e.g. SPI), ask the maintainer first (README.md).
+    Institution names are matched by the SHA-256 of each lowercased word, so they never appear
+    in clear text in this repo.
     ``search()`` returns a regular ``re.Match`` (``group(0)`` = offending word) or ``None``.
     """
 
-    _PLAIN_RE = re.compile(r"\b(?:Arduino|SPI)\b", re.IGNORECASE)
+    _PLAIN_RE = re.compile(r"\bArduino\b", re.IGNORECASE)
     _WORD_RE = re.compile(r"\b\w+\b")
     _HASHED_WORDS = frozenset({
         "c13d35852f6c00caf2ab27f605b4f1a65ddaf979c56a999aa0c7dede8f07e126",
@@ -1059,7 +1061,7 @@ def validate_against_headers_and_policy(core: dict, l10n_map: dict[str, dict]) -
             if not re.search(rf"\b{re.escape(name)}\s*\(", header_text):
                 errors.append(f"{drv['driverId']}: function '{name}' not declared in {drv['entrypoint']}")
 
-    # 2. Verify locale parity & forbidden terms (zero "Arduino", "SPI", or school names)
+    # 2. Verify locale parity & forbidden terms (zero "Arduino" or school names)
     core_ids = {d["driverId"] for d in core["drivers"]}
     for loc, payload in l10n_map.items():
         if set(payload["drivers"].keys()) != core_ids:

@@ -107,6 +107,8 @@ Standard SSD1306 libraries require a 1 KB framebuffer, exceeding the ATtiny85's 
 * **App-Tagged EEPROM High Scores:** 2-byte magic/app-ID header prevents stale scores when switching games.
 * **Automated CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the All-in-One Board Package and compiles every example, verifying Flash (< 8 KB) and SRAM (< 512 B) budgets on every push.
 
+> **Bus guideline:** Prefer I²C for new parts and extensions, because the ATtiny85 has only a few free pins. SPI is allowed where a part has no I²C version. If in doubt, ask the maintainer first.
+
 ---
 
 ## 📚 Workshop Materials & Print Assets (HTL Kaindorf · Rev. 1.1)
