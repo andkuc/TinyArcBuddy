@@ -12,11 +12,11 @@
         {
           "name": "Tiny Arc Buddy Boards",
           "architecture": "avr",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "category": "Contributed",
-          "url": "https://github.com/andkuc/TinyArcBuddy/releases/download/v1.0.3/tinyarcbuddy-1.0.3.zip",
-          "archiveFileName": "tinyarcbuddy-1.0.3.zip",
-          "checksum": "SHA-256:bb3fbeba68cd3597a66a20fbc64db515f7539aebf9078e07c62a27f99d8eb873",
+          "url": "https://github.com/andkuc/TinyArcBuddy/releases/download/v1.0.4/tinyarcbuddy-1.0.4.zip",
+          "archiveFileName": "tinyarcbuddy-1.0.4.zip",
+          "checksum": "SHA-256:111e342a64f845fbbd05fbae54347157daae4e9c67a443a7184eae85ae0dc69d",
           "size": "57321",
           "boards": [
             {
