@@ -27,7 +27,7 @@ The Tiny Arc Buddy provides a frictionless, high-impact introduction to STEM wit
 | :---: | :---: |
 | ![Board Layout Rev. 1.1](images/Board_Rev11.svg) | ![Circuit Schematic Rev. 1.1](images/Schematic_Rev11.svg) |
 
-Designed around strict BOM constraints, beginner-friendly through-hole technology (THT), and coin-cell operation (53.6 × 49.5 mm PCB):
+Designed around strict BOM constraints, beginner-friendly through-hole technology (THT), and coin-cell operation (54 × 50 mm PCB):
 
 * **MCU:** Microchip ATtiny85-20PU (8 KB Flash, 512 Bytes SRAM).
 * **Clock:** 8 MHz Internal Oscillator (within spec for 3V CR2032 operation).
@@ -48,7 +48,7 @@ Designed around strict BOM constraints, beginner-friendly through-hole technolog
 
 | Qty | Component | Designator / Notes |
 | :--- | :--- | :--- |
-| **1** | Custom PCB | Tiny Arc Buddy Rev. 1.1 (53.6 × 49.5 mm) |
+| **1** | Custom PCB | Tiny Arc Buddy Rev. 1.1 (54 × 50 mm) |
 | **1** | ATtiny85-20PU | Microcontroller (DIP-8 package) |
 | **1** | DIL-8 Socket | IC Socket for ATtiny85 (`IC1`) |
 | **1** | SSD1306 OLED Display | 0.96" I²C Monochrome 128×64 (`GND-VCC-SCL-SDA`!) |
